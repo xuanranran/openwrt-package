@@ -948,6 +948,7 @@ header {
 }
 
 header.bg-primary {
+  --header-color: var(--light-on-primary, #000);
   background-color: #5e72e4 !important;
   background-color: var(--primary) !important
 }
@@ -981,7 +982,7 @@ header .fill .container .flex1 {
 
 header .fill .container .flex1 .showSide {
   display: none;
-  color: #fff;
+  color: var(--header-color);
   font-size: 1.4rem
 }
 
@@ -991,7 +992,7 @@ header .fill .container .flex1 .showSide:hover {
 
 header .fill .container .flex1 .brand {
   font-size: 1.5rem;
-  color: #fff;
+  color: var(--header-color);
   font-family: "Sniglet-Regular";
   font-weight: bold;
   text-decoration: none;
@@ -5435,6 +5436,24 @@ div[style*="display:grid;grid-template-columns:repeat"] .ifacebox .ifacebox-body
 }
 
 /* wireless overview */
+.cbi-modal [data-name="_wifistat_modal"] .ifacebadge.large {
+  max-inline-size: 100%;
+}
+
+.cbi-modal [data-name="_wifistat_modal"] .ifacebadge.large > :is(img, small) {
+  flex: none;
+}
+
+.cbi-modal [data-name="_wifistat_modal"] .ifacebadge.large > span {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cbi-modal [data-name="_wifistat_modal"] .ifacebadge.large > span .nowrap {
+  white-space: normal;
+}
+
 #cbi-wireless>#wifi_assoclist_table>.tr {
   box-shadow: inset 1px -1px 0 #ddd, inset -1px -1px 0 #ddd;
 }
@@ -6981,6 +7000,15 @@ body[data-page="admin-status-overview"] .argon-lease-list {
 
 #view > .Dashboard .dashboard-net-fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media screen and (max-width: 1152px) {
+  #view > .Dashboard #dashboard-wifi-table .td .label {
+    display: inline-block;
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 #view > .Dashboard .ifacebox {

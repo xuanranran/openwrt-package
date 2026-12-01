@@ -55,21 +55,10 @@
 		return backgroundTable;
 	}
 
-	function selectBackground(themeDir) {
+	function selectLocalBackground(themeDir) {
 		let bgUrl = media + "/img/bg.webp";
 		let backgroundType = "Image";
 		let mimeType = "";
-
-		if (fs.access("/etc/config/argon")) {
-			let online_wallpaper = cfg.get_first('argon', 'global', 'online_wallpaper') ?? (cfg.get_first('argon', 'global', 'bing_background') == '1' ? 'bing' : null);
-			if (online_wallpaper && online_wallpaper != "none") {
-				const picurl = ubus.call("luci.argon_wallpaper", "get_url") ?? {};
-				if (type(picurl?.url) == 'string' && match(picurl.url, /^https:\/\/[^[:space:]"'<>]+$/)) {
-					bgUrl = picurl.url;
-					return {bgUrl, backgroundType, mimeType};
-				}
-			}
-		}
 
 		let background = fetchMedia("/www" + themeDir, themeDir);
 		if ( length(background) > 0 ) {
@@ -84,20 +73,39 @@
 		return {bgUrl, backgroundType, mimeType};
 	}
 
+	function selectOnlineBackground() {
+		if (!fs.access("/etc/config/argon"))
+			return null;
+		const source = cfg.get_first('argon', 'global', 'online_wallpaper') ??
+			(cfg.get_first('argon', 'global', 'bing_background') == '1' ? 'bing' : null);
+		if (!source || source == 'none')
+			return null;
+
+		const url = ubus.call("luci.argon_wallpaper", "get_url")?.url;
+		if (type(url) != 'string' || !match(url, /^https:\/\/[^[:space:]"'<>]+$/))
+			return null;
+
+		const bing = source == 'bing' && match(url, /^https:\/\/(www\.bing\.com|cn\.bing\.com)(\/th\?id=.+)$/);
+		const mirror = bing ? (bing[1] == 'www.bing.com' ? 'cn.bing.com' : 'www.bing.com') : null;
+		return {url, mirrorUrl: mirror ? 'https://' + mirror + bing[2] : null};
+	}
+
 	const boardinfo = ubus.call("system", "board");
 	const hostname = striptags(boardinfo?.hostname ?? '?');
 	const themeDir = media + "/background/";
-	const bgArry = selectBackground(themeDir);
+const localBackground = selectLocalBackground(themeDir);
+const onlineBackground = selectOnlineBackground();
 
 %}
 <!-- Login Page Start -->
 <a class="skip-link" href="#login-content">{{ _('Skip to content') }}</a>
 <div class="login-page" data-login-style="{{ login_style }}">
-	{% if ( bgArry.backgroundType == "Video" ): %}
+	<div id="argon-local-wallpaper">
+	{% if ( localBackground.backgroundType == "Video" ): %}
 	<!-- Video Player Start -->
 	<div class="video">
 		<video loop muted playsinline id="video" poster="{{ media }}/img/bg.webp">
-			<source src="{{ entityencode(bgArry.bgUrl, true) }}" type="{{ bgArry.mimeType }}">
+			<source src="{{ entityencode(localBackground.bgUrl, true) }}" type="{{ localBackground.mimeType }}">
 		</video>
 	</div>
 	<div class="background-controls">
@@ -115,6 +123,8 @@
 				? playbackControl.dataset.playLabel : playbackControl.dataset.pauseLabel);
 		}
 		function updateBackgroundMotion() {
+			if (backgroundVideo.isConnected === false)
+				return;
 			var shouldPlay = playbackChoice === true || (playbackChoice !== false &&
 				!(motionPreference && motionPreference.matches));
 			if (!shouldPlay || document.hidden)
@@ -160,8 +170,42 @@
 	<!-- Video Player End -->
 	{% else %}
 	<!-- Image Background Start -->
-	<div class="main-bg" id="main-bg"><img src="{{ entityencode(bgArry.bgUrl, true) }}" data-fallback="{{ media }}/img/bg.webp" onerror="this.onerror=null;this.src=this.dataset.fallback" alt=""></div>
+	<div class="main-bg" id="main-bg"><img src="{{ entityencode(localBackground.bgUrl, true) }}"
+		data-fallback="{{ media }}/img/bg.webp" onerror="this.onerror=null;this.src=this.dataset.fallback;" alt=""></div>
 	<!-- Image Background End -->
+	{% endif %}
+	</div>
+	{% if (onlineBackground): %}
+	<div id="argon-online-wallpaper" class="main-bg" hidden aria-hidden="true"
+		data-url="{{ entityencode(onlineBackground.url, true) }}"
+		{% if (onlineBackground.mirrorUrl): %}data-mirror="{{ entityencode(onlineBackground.mirrorUrl, true) }}"{% endif %}></div>
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const online = document.getElementById('argon-online-wallpaper');
+			const local = document.getElementById('argon-local-wallpaper');
+			const image = new Image();
+			image.alt = '';
+			image.decoding = 'async';
+			image.onload = function() {
+				if (local.contains(document.activeElement))
+					return;
+				const video = local.querySelector('video');
+				if (video)
+					video.pause();
+				online.appendChild(image);
+				online.hidden = false;
+				local.remove();
+			};
+			image.onerror = function() {
+				const mirror = online.dataset.mirror;
+				if (mirror) {
+					delete online.dataset.mirror;
+					image.src = mirror;
+				}
+			};
+			image.src = online.dataset.url;
+		}, { once: true });
+	</script>
 	{% endif %}
 	<!-- Login Container Start -->
 	<main class="login-container" id="login-content" tabindex="-1">

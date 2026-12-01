@@ -8,8 +8,8 @@ include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=Argon Theme
 LUCI_DEPENDS:=+luci-base +curl +jsonfilter +ucode-mod-math +flock
-PKG_VERSION:=3.1.4
-PKG_RELEASE:=20261113
+PKG_VERSION:=3.2.0
+PKG_RELEASE:=20261124
 PKG_LICENSE:=Apache-2.0 MIT
 
 # Keep styles intact and ship template source across stable/snapshot runtimes.
@@ -24,6 +24,10 @@ define Package/luci-theme-argon/postrm
 	uci set luci.main.mediaurlbase='/luci-static/bootstrap'
 	uci commit luci
 }
+endef
+
+define Build/Prepare/luci-theme-argon
+	sh ./tools/gen-js-version.sh "$(PKG_BUILD_DIR)/htdocs/luci-static/resources" > "$(PKG_BUILD_DIR)/htdocs/luci-static/argon/js-version"
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk

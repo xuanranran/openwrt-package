@@ -49,6 +49,11 @@ export function contrast(a, b) {
 	return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05);
 };
 
+export function on_primary(color) {
+	const fill = normalize_hex(color) ?? '#5e72e4';
+	return contrast('#ffffff', fill) >= contrast('#000000', fill) ? '#ffffff' : '#000000';
+};
+
 function oklab(hex) {
 	let v = map(rgb(hex), linear), r = v[0], g = v[1], b = v[2];
 	let l = pow(0.412221469470763 * r + 0.5363325372617348 * g + 0.0514459932675022 * b, 1.0 / 3);

@@ -17,9 +17,9 @@
 -#}
 
 {%
-	import { access, stat } from 'fs';
+	import { access, readfile, stat } from 'fs';
 	import { cursor } from 'uci';
-	import { dark_palette, appearance_modes } from 'luci.argon-palette';
+	import { dark_palette, appearance_modes, on_primary } from 'luci.argon-palette';
 	import { srand } from 'math';
 	import { getuid, getspnam } from 'luci.core';
 
@@ -42,6 +42,11 @@
 		const info = stat('/www' + media + '/css/' + name + '.css');
 		return info ? sprintf('%d-%d-%d', info.mtime, info.ctime, info.size) : '0';
 	}
+
+	// LuCI uses the luci.js version for all modules loaded with L.require().
+	const js_fingerprint = trim(readfile('/www' + media + '/js-version', 32) ?? '');
+	const script_version = version.luciversion +
+		(match(js_fingerprint, /^[0-9a-f]{16}$/) ? '-argon-' + js_fingerprint : '');
 
 	function validColor(value, fallback) {
 		return type(value) == 'string' && match(value, /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/) ? value : fallback;
@@ -133,6 +138,7 @@
 		:root {
 			--primary: {{ primary }};
 			--light-primary: {{ primary }};
+			--light-on-primary: {{ on_primary(primary) }};
 			--dark-primary: {{ dark_primary }};
 			--dark-on-primary: {{ palette.on_primary }};
 			--dark-link-color: {{ palette.link }};
@@ -161,7 +167,7 @@
 	{% endif -%}
 	<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
 	<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>
-	<script src="{{ resource }}/luci.js?v={{ version.luciversion }}"></script>
+	<script src="{{ resource }}/luci.js?v={{ script_version }}"></script>
 </head>
 
 <body

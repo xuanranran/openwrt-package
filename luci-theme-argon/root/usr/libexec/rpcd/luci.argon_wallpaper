@@ -29,11 +29,18 @@ WRLOCK="/var/lock/argon_${WEB_PIC_SRC}.lock"
 fetch_pic_url() {
 	case "$WEB_PIC_SRC" in
 	bing)
-		local picpath="$(curl -fsS --connect-timeout 3 --max-time 3 \
-			"https://www.bing.com/HPImageArchive.aspx?format=js&n=1" |
-			jsonfilter -qe '@.images[0].url' |
-			sed 's/1920x1080/UHD/g')"
-		[ -n "${picpath}" ] && echo "https://www.bing.com${picpath}"
+		local host metadata picpath
+		for host in www.bing.com cn.bing.com; do
+			metadata="$(curl -fsS --connect-timeout 3 --max-time 3 \
+				"https://${host}/HPImageArchive.aspx?format=js&n=1")" || continue
+			picpath="$(printf '%s' "$metadata" | jsonfilter -qe '@.images[0].url')"
+			case "$picpath" in
+				/th\?id=?*)
+					printf 'https://%s%s\n' "$host" "$picpath"
+					return 0
+					;;
+			esac
+		done
 		;;
 	unsplash)
 		if [ -n "$API_KEY" ]; then
@@ -66,34 +73,36 @@ fetch_pic_url() {
 	esac
 }
 
-try_update() {
-	local lock="$WRLOCK"
-	exec 9>"$lock"
-
-	if flock -n 9 >"/dev/null" 2>&1; then
-		local picurl="$(fetch_pic_url)"
-		if [ -n "$picurl" ]; then
-
-			# below is quirk fix for all browsers
-			# for some weird reason on first load, wallhaven images needs to be
-			# download or browsed first before it can be shown as a background image
-			# if not, browser only displays a blank image
-			# NOTE: only happens to Wallhaven.cc source images
-			case "$WEB_PIC_SRC" in
-			wallhaven*) curl -fsS --connect-timeout 3 --max-time 3 "${picurl}" > /dev/null ;;
-			esac
-
-			echo "$picurl" | tee "$CACHE"
-		else
-			# An expired URL may no longer load. Mark a short failure window
-			# and let the login page select a local background instead.
-			: > "$CACHE"
-		fi
-		flock -u 9 >"/dev/null" 2>&1
-	elif [ -s "$CACHE" ]; then
-		cat "$CACHE"
-	fi
+cache_current() {
+	[ -f "$CACHE" ] || return 1
+	local modified ttl=120
+	modified="$(date -r "$CACHE" '+%s' 2>/dev/null)" || return 1
+	[ ! -s "$CACHE" ] || ttl=43200
+	[ "$(($(date '+%s') - modified))" -le "$ttl" ]
 }
+
+refresh_cache() (
+	exec 9>"$WRLOCK" || exit 1
+	flock -n 9 || exit 0
+	# A parallel login may have already refreshed the cache.
+	cache_current && exit 0
+
+	local picurl tmp
+	picurl="$(fetch_pic_url)"
+	if [ -n "$picurl" ]; then
+		# Warm up Wallhaven's image endpoint before making the URL visible.
+		case "$WEB_PIC_SRC" in
+			wallhaven*) curl -fsS --connect-timeout 3 --max-time 3 "$picurl" >/dev/null ;;
+		esac
+	fi
+
+	tmp="$(mktemp "$CACHE.XXXXXX")" || exit 1
+	trap 'rm -f "$tmp"' EXIT
+	if [ -n "$picurl" ]; then
+		printf '%s\n' "$picurl" >"$tmp" || exit 1
+	fi
+	mv -f "$tmp" "$CACHE"
+)
 
 case "$1" in
 "list")
@@ -118,26 +127,18 @@ case "$1" in
 			fi
 			;;
 		esac
-		if [ -f "$CACHE" ]; then
-			idle_t="$(($(date '+%s') - $(date -r "$CACHE" '+%s' 2>/dev/null || echo '0')))"
-			if [ -s "$CACHE" ]; then
-				if [ "$idle_t" -le "43200" ]; then
-					json_init
-					json_add_string "url" "$(cat "$CACHE")"
-					json_dump
-					json_cleanup
-					exit 0
-				fi
+		url=
+		if [ "$WEB_PIC_SRC" != none ]; then
+			if cache_current; then
+				url="$(cat "$CACHE" 2>/dev/null)"
 			else
-				if [ "$idle_t" -le 120 ]; then
-					echo '{ "url": "" }'
-					exit 0
-				fi
+				# Close rpcd's pipes so it can return before the download.
+				(trap '' HUP; refresh_cache) </dev/null >/dev/null 2>&1 &
 			fi
 		fi
 
 		json_init
-		json_add_string "url" "$(try_update)"
+		json_add_string "url" "$url"
 		json_dump
 		json_cleanup
 		exit 0

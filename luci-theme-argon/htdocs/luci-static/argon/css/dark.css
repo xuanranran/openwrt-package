@@ -229,6 +229,7 @@ input:-webkit-autofill {
 }
 
 header.bg-primary {
+  --header-color: #fff;
   background-color: #000000 !important;
 }
 
