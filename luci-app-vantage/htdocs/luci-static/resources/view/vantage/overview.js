@@ -3748,6 +3748,24 @@ return view.extend({
 	/* the client is a paired access point itself: by its MAC, which it
 	   has while it reports, or another address it calls its own (the
 	   radio it is a station here with, on a wireless link) */
+	/* The time axis as laid out: a minute's label that runs into an end
+	   label, or into the minute kept before it, is hidden; the ends stay.
+	   The fractions it was picked by are for a chart of ordinary width in
+	   English: a narrow chart, a longer word or larger text need the
+	   measure. Labels the layout hides already have no width */
+	fitTicks: function(first, ticks, last) {
+		var box = function(n) { return n.getBoundingClientRect ? n.getBoundingClientRect() : null; };
+		var a = box(first), z = box(last);
+		if (!a || !z) return;
+		var free = a.right + 4;
+		ticks.map(function(n) { return { n: n, b: box(n) }; })
+			.filter(function(t) { return t.b.width > 0; })
+			.sort(function(p, q) { return p.b.left - q.b.left; })
+			.forEach(function(t) {
+				if (t.b.left < free || t.b.right > z.left - 4) t.n.style.visibility = 'hidden';
+				else free = t.b.right + 4;
+			});
+	},
 	pairedAp: function(c, m) {
 		return ((m || this.m || {}).accessPoints || []).some(function(a) { return (!!a.mac && a.mac === c.mac) || (a.macs || []).indexOf(c.mac) >= 0; });
 	},
@@ -4788,14 +4806,17 @@ return view.extend({
 		}));
 
 		/* minute ticks get a label unless it would collide with the ends */
-		dom.content(el.chartX, [ E('span', { 'class': 'vt-mx vt-mx-0' }, [ spanAgo(dm.span) ]) ].concat(ticks.filter(function(k) {
+		var x0 = E('span', { 'class': 'vt-mx vt-mx-0' }, [ spanAgo(dm.span) ]), x1 = E('span', { 'class': 'vt-mx vt-mx-1' }, [ _('now', 'vantage') ]);
+		var xs = ticks.filter(function(k) {
 			var f = 1 - k * 60000 / dm.span;
 			return f > 0.2 && f < 0.85;
 		}).map(function(k) {
 			var l = E('span', { 'class': 'vt-mx vt-mx-t' + (k % 2 ? ' vt-mx-odd' : '') }, [ _('−%d min').format(k) ]);
 			l.style.left = ((1 - k * 60000 / dm.span) * 100).toFixed(2) + '%';
 			return l;
-		})).concat([ E('span', { 'class': 'vt-mx vt-mx-1' }, [ _('now', 'vantage') ]) ]));
+		});
+		dom.content(el.chartX, [ x0 ].concat(xs, [ x1 ]));
+		this.fitTicks(x0, xs, x1);
 
 		var age = dm.age;
 		txt(el.chartSub, dm.full ? _('last 5 min')

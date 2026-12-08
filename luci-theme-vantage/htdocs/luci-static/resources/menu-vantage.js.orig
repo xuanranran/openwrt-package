@@ -1039,7 +1039,8 @@ function setupChannelAnalysis() {
 				Array.prototype.map.call(svg.querySelectorAll(':scope > g > text.v-ca-label'), t => {
 					if (t.hasAttribute('transform')) t.removeAttribute('transform');
 					const b = t.getBBox();
-					const dx = Math.min(0, right - (b.x + b.width));   /* keep it inside the plot */
+					/* keep it inside the plot; one wider than the plot keeps its beginning */
+					const dx = Math.max(Math.min(0, right - (b.x + b.width)), Math.min(0, 4 - b.x));
 					return { t, x: b.x + dx, dx, y: b.y, w: b.width, h: b.height };
 				}).filter(l => l.w > 0).sort((a, b) => a.y - b.y || a.x - b.x).forEach(l => {
 					let dy = 0;
