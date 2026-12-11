@@ -7,7 +7,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=clouddrive2
-PKG_VERSION:=1.2.2
+PKG_VERSION:=1.2.3
 PKG_RELEASE:=1
 
 PKG_MAINTAINER:=Hannibal
@@ -16,15 +16,15 @@ include $(INCLUDE_DIR)/package.mk
 
 ifeq ($(ARCH),x86_64)
   PKG_ARCH_Ctl:=x86_64
-  PKG_HASH:=0f24634ed4fd897806a4bcd7a8a40f89105196161f0f005ebff990ecfc841383
+  PKG_HASH:=6588adac66b16cba89b83924378e794c5bfa2cd475ff86c263ccbcf0540e43bf
 endif
 ifeq ($(ARCH),aarch64)
   PKG_ARCH_Ctl:=aarch64
-  PKG_HASH:=f0cd295a10ecf4c14f1c65be3c87bdd4bb9615f964cdb13d78f13fe775a9ffd9
+  PKG_HASH:=3f7643f3e8f91020e7ed9a7729b16cf740220d5860debe461d820507fe3dc884
 endif
 ifeq ($(ARCH),arm)
   PKG_ARCH_Ctl:=armv7
-  PKG_HASH:=01ea0fc103d33c45189d0869380a709bf3aa1d604920d37890ca4939fdd5b0f8
+  PKG_HASH:=74f70d5087ced70a3f57e15e0f63d64b8f168494edb272d2068782c4e9435899
 endif
 
 define Package/clouddrive2
