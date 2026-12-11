@@ -57,7 +57,8 @@
 	}
 
 	let mode = 'normal';
-	let primary = '#5e72e4';
+	const default_primary = '#5e72e4';
+	let primary = default_primary;
 	let dark_primary = '#483d8b';
 	let blur_radius = '10';
 	let blur_radius_dark = '10';
@@ -88,6 +89,7 @@
 	}
 	const glass_configured = dark_settings.dark_glass_mode == 'inherit' || dark_settings.dark_glass_mode == 'custom';
 	const bar_color = mode == 'dark' ? dark_primary : primary;
+	const custom_primary = lc(primary) != default_primary;
 
 	let font_weight = cfg.get_first('argon', 'global', 'font_weight') == 'normal' ? 'normal' : '600';
 	let main_left_font_color = font_weight == 'normal' ? '#5f6368' : '#69758c';
@@ -139,6 +141,11 @@
 			--primary: {{ primary }};
 			--light-primary: {{ primary }};
 			--light-on-primary: {{ on_primary(primary) }};
+			{% if (custom_primary): %}
+			--light-primary-button-bg: var(--light-primary);
+			--light-primary-button-text: var(--light-on-primary);
+			--light-menu-highlight-text: var(--light-on-primary);
+			{% endif %}
 			--dark-primary: {{ dark_primary }};
 			--dark-on-primary: {{ palette.on_primary }};
 			--dark-link-color: {{ palette.link }};
@@ -176,7 +183,7 @@
 
 	<a class="skip-link" href="#maincontent">{{ _('Skip to content') }}</a>
 	<div class="main">
-		<div class="main-left" id="mainmenu" style="display:none">
+		<div class="main-left" id="mainmenu"{% if (!ctx.authsession): %} style="display:none"{% endif %}>
 			<div class="sidenav-header d-flex align-items-center">
 				<a class="brand" href="/">{{ hostname }}</a>
 				<div class="ml-auto">

@@ -33,6 +33,12 @@ body {
   color: #cccccc;
 }
 
+.main {
+  --argon-primary-button-bg: var(--primary);
+  --argon-primary-button-text: #fff;
+  --argon-menu-highlight-text: #fff;
+}
+
 [data-page="admin-system-admin-sshkeys"] #view .cbi-dynlist {
   --argon-ssh-panel: #242424;
   --argon-ssh-text: #ccc;

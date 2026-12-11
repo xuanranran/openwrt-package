@@ -857,6 +857,9 @@ small {
 }
 
 .main {
+  --argon-primary-button-bg: var(--light-primary-button-bg, #576bdc);
+  --argon-primary-button-text: var(--light-primary-button-text, #fff);
+  --argon-menu-highlight-text: var(--light-menu-highlight-text, #fff);
   position: relative;
   top: 0;
   bottom: 0;
@@ -1160,29 +1163,29 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
 }
 
 .main .main-left .nav>li>a:first-child.active {
-  color: #fff;
+  color: var(--argon-menu-highlight-text);
   background: #5e72e4;
   background: var(--primary)
 }
 
 .main .main-left .nav>li>a:first-child.active::before {
-  color: #fff !important
+  color: var(--argon-menu-highlight-text) !important
 }
 
 .main .main-left .nav>li>a:first-child.active::after {
   transform: rotate(90deg);
-  color: #fff !important
+  color: var(--argon-menu-highlight-text) !important
 }
 
 .main .main-left .nav>li>a:first-child:hover {
   cursor: pointer;
-  color: #fff;
+  color: var(--argon-menu-highlight-text);
   background: #5e72e4;
   background: var(--primary)
 }
 
 .main .main-left .nav>li>a:first-child:hover::before {
-  color: #fff !important
+  color: var(--argon-menu-highlight-text) !important
 }
 
 .main .main-left .nav>li>a:first-child::before {
@@ -1316,29 +1319,29 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
 }
 
 .main .main-left .nav li .menu.active {
-  color: #fff;
+  color: var(--argon-menu-highlight-text);
   background: #5e72e4;
   background: var(--primary)
 }
 
 .main .main-left .nav li .menu.active::before {
-  color: #fff !important
+  color: var(--argon-menu-highlight-text) !important
 }
 
 .main .main-left .nav li .menu.active::after {
   transform: rotate(90deg);
-  color: #fff !important
+  color: var(--argon-menu-highlight-text) !important
 }
 
 .main .main-left .nav li .menu:hover {
   cursor: pointer;
-  color: #fff;
+  color: var(--argon-menu-highlight-text);
   background: #5e72e4;
   background: var(--primary)
 }
 
 .main .main-left .nav li .menu:hover::before {
-  color: #fff !important
+  color: var(--argon-menu-highlight-text) !important
 }
 
 .main .main-left .nav li .menu::before {
@@ -1376,6 +1379,10 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
   text-rendering: auto;
   -webkit-font-smoothing: antialiased;
   transition: all .3s
+}
+
+.main .main-left .nav li .menu:hover::after {
+  color: var(--argon-menu-highlight-text);
 }
 
 .main .main-left .nav li .menu[data-title=Status]:before {
@@ -1933,11 +1940,9 @@ input:where([type="button"], [type="submit"], [type="reset"]):where(:not(.btn, .
 .cbi-button[value^="Back"],
 .cbi-button-neutral[onclick="handleConfig(event)"] {
   font-weight: normal;
-  color: #fff !important;
-  border: thin solid #5e72e4;
-  border: thin solid var(--primary);
-  background-color: #5e72e4;
-  background-color: var(--primary)
+  color: var(--argon-primary-button-text, #fff) !important;
+  border: thin solid var(--argon-primary-button-bg, var(--primary));
+  background-color: var(--argon-primary-button-bg, var(--primary))
 }
 
 .cbi-page-actions .cbi-button-apply,
@@ -1951,11 +1956,9 @@ input:where([type="button"], [type="submit"], [type="reset"]):where(:not(.btn, .
 .cbi-button[value$="Apply"],
 .cbi-button[onclick="addKey(event)"] {
   font-weight: normal;
-  color: #fff !important;
-  border: thin solid #5e72e4;
-  border: thin solid var(--primary);
-  background-color: #5e72e4;
-  background-color: var(--primary);
+  color: var(--argon-primary-button-text, #fff) !important;
+  border: thin solid var(--argon-primary-button-bg, var(--primary));
+  background-color: var(--argon-primary-button-bg, var(--primary));
   cursor: pointer;
 }
 
@@ -2667,9 +2670,9 @@ input:where([type="button"], [type="submit"], [type="reset"]):where(:not(.btn, .
   padding: .5rem 0 !important;
   font-weight: normal;
   font-size: 1.2rem;
-  color: #fff;
-  background-color: var(--primary);
-  border: 1px solid var(--primary)
+  color: var(--argon-primary-button-text, #fff);
+  background-color: var(--argon-primary-button-bg, var(--primary));
+  border: 1px solid var(--argon-primary-button-bg, var(--primary))
 }
 
 .cbi-dynlist>.add-item:not([ondrop])>input {
@@ -2729,12 +2732,8 @@ input:where([type="button"], [type="submit"], [type="reset"]):where(:not(.btn, .
   display: none
 }
 
-.cbi-button-apply>ul.preview li {
-  color: #fff
-}
-
-.cbi-button-apply>ul:first-child li {
-  color: #fff
+.cbi-button-apply > ul:not(.dropdown) li {
+  color: var(--argon-primary-button-text, #fff);
 }
 
 .cbi-dropdown>.open {
@@ -3341,6 +3340,11 @@ body.modal-overlay-active #modal_overlay {
 
 .cbi-page-actions>form[method="post"] {
   display: inline-block
+}
+
+/* Legacy CBI forms put the action row beside the map, not inside it. */
+#maincontent form > .cbi-map + .cbi-page-actions:not(:where(.modal *, [role="dialog"] *, dialog *)) {
+  margin-block-start: 1rem;
 }
 
 @media screen and (max-width: 768px), screen and (max-width: 1024px) and (pointer: coarse) {
@@ -5566,6 +5570,27 @@ div[style*="display:grid;grid-template-columns:repeat"] .ifacebox .ifacebox-body
   padding: 1rem 0 !important;
 }
 
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > :is(.cbi-value,
+    .cbi-section-node:not(.cbi-section-node-tabbed):has(> .cbi-value, > [id] > .cbi-value)) {
+  padding-block: 1rem;
+}
+
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > :is(.cbi-section-descr:not(:empty), .cbi-value) ~ .cbi-value,
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-descr:not(:empty) ~ .cbi-section-node:not(.cbi-section-node-tabbed) {
+  padding-block-start: 0;
+}
+
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-create {
+  padding: 1rem 1.25rem;
+}
+
+/* The legacy status view groups its rows under a generated section ID. */
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section-node > [id^="cbi-Version-"] {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
 #iptables {
   margin: 0
 }
@@ -6407,10 +6432,13 @@ html[data-darkmode="true"] [data-page^="admin-services-openclash"] .oc #dns-rc-o
     position: fixed;
     z-index: 100;
     width: 0;
+    overflow-x: hidden;
+    visibility: hidden;
   }
 
   .main-left.active {
-    width: 13rem
+    width: 13rem;
+    visibility: visible;
   }
 
   .main-right {
@@ -7775,6 +7803,16 @@ html.argon-theme-changing *::after {
 
   #argon-appearance .argon-appearance-panel {
     max-width: calc(100vw - 2rem);
+  }
+}
+
+@media screen and (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .main .main-left {
+    transition: width .2s cubic-bezier(.2, 0, 0, 1), visibility 0s .2s;
+  }
+
+  .main .main-left.active {
+    transition: width .3s cubic-bezier(.2, 0, 0, 1), visibility 0s;
   }
 }
 

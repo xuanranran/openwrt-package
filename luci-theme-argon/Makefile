@@ -8,8 +8,8 @@ include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=Argon Theme
 LUCI_DEPENDS:=+luci-base +curl +jsonfilter +ucode-mod-math +flock
-PKG_VERSION:=3.2.0
-PKG_RELEASE:=20261124
+PKG_VERSION:=3.2.1
+PKG_RELEASE:=20261208
 PKG_LICENSE:=Apache-2.0 MIT
 
 # Keep styles intact and ship template source across stable/snapshot runtimes.
