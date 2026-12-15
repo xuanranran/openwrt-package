@@ -199,6 +199,9 @@ var callDev = rpc.declare({ object: 'network.device', method: 'status', params: 
    without keys or RADIUS secrets, and the validated alias write */
 var callWifi = rpc.declare({ object: 'luci.vantage', method: 'wireless', reject: true });
 var callThermal = rpc.declare({ object: 'luci.vantage', method: 'thermal', reject: true, filter: listField('zones') });
+/* the crashes the kernel kept in pstore (kind, reason, function, never
+   the log): asked once a page, as they cannot change during one uptime */
+var callCrash = rpc.declare({ object: 'luci.vantage', method: 'crash', reject: true });
 /* { hosts, crowded, switches, neighbours }: crowded when a bridge holds
    too many entries to list; switches, the swconfig switch ports behind a
    port; neighbours, the hosts on a network without a bridge (#178) */
@@ -708,13 +711,14 @@ return view.extend(Object.assign({
 				self.fetch(),
 				/* reverse DNS is an optional grant: without it, skip it quietly */
 				L.resolveDefault(callAccess('access-group', 'luci-app-vantage-rdns', 'read'), false),
+				L.resolveDefault(callCrash(), null),
 				L.resolveDefault(ui.menu.load(), null),
 				/* per-device traffic is a package and a group of its own: without either, no call (takeTraffic) */
 				L.resolveDefault(callAccess('access-group', 'luci-app-vantage-traffic', 'read'), false)
 			]);
 		}).then(function(r) {
-			menuTree = r[7] || null;
-			return { board: r[1] || {}, canWrite: r[2] === true, mdns: r[4], raw: r[5], canRdns: r[6] === true, canTraffic: r[8] === true };
+			menuTree = r[8] || null;
+			return { board: r[1] || {}, canWrite: r[2] === true, mdns: r[4], raw: r[5], canRdns: r[6] === true, crash: r[7], canTraffic: r[9] === true };
 		});
 	},
 
@@ -1287,22 +1291,33 @@ return view.extend(Object.assign({
 				if (e && e.key !== key && e.key.indexOf('\n') === e.key.length - 1 && e.key === key.slice(0, e.key.length)) e.key = key;
 				return !e || e.key !== key || !(iwAge >= 0 && iwAge < IWINFO_MS);
 			}
-			/* the link state of a switch with hosts behind it, every
+			/* the link state of a switch with hosts or an uplink, every
 			   SWITCH_MS: each answer runs swconfig on the device. Asked
 			   on the side, so a slow switch holds up no poll; the answer
 			   shows from the next one */
-			var switches = (wiredReply.switches && typeof wiredReply.switches === 'object' && !Array.isArray(wiredReply.switches)) ? wiredReply.switches : {};
+			var switches = record(wiredReply.switches) ? wiredReply.switches : {}, switchDevs = Object.keys(switches);
 			var swState = self.swState || (self.swState = Object.create(null));
-			/* the neighbours, and those the last model took for wired hosts
-			   (mine): only they ask for a switch's state or a name, not
-			   what answers upstream */
+			/* Keep the last routing reply when the call cannot answer. The
+			   initial switch read and the model use the same routes. */
+			var routes = r[8] && Array.isArray(r[8].routes) ? (self.kernelRoutes = r[8].routes) : (self.kernelRoutes || null);
+			/* Only our hosts and uplinks need a switch reading. Before the
+			   first model, use this poll's uplinks so the read can start now. */
 			var neigh = Array.isArray(wiredReply.neighbours) ? wiredReply.neighbours : [], own = (self.m && self.m.routedDevs) || [];
 			var mine = neigh.filter(function(h) { return h && own.indexOf(h.dev) >= 0; });
-			var hostPorts = (Array.isArray(wiredReply.hosts) ? wiredReply.hosts : []).map(function(h) { return h && h.port; }).concat(mine.map(function(h) { return h.dev; }));
+			var portDevs = (Array.isArray(wiredReply.hosts) ? wiredReply.hosts : []).map(function(h) { return h && h.port; }).concat(mine.map(function(h) { return h.dev; }));
+			var uplinks = (self.m && self.m.uplinks) || [];
+			if (!self.m && switchDevs.length) {
+				var main = model.resolveUplink(r[2], devsRec, ifnames, null, routes);
+				if (main)
+					uplinks = [ main ].concat(model.extraUplinks(r[2], devsRec, ifnames, main, null, routes).slice(0, model.MAX_LINES));
+			}
+			uplinks.forEach(function(line) {
+				portDevs.push(line.dev, line.statsDev);
+			});
 			var due = [], asked = Date.now();
-			Object.keys(switches).forEach(function(dev) {
+			switchDevs.forEach(function(dev) {
 				var n = switches[dev] && switches[dev].name;
-				if (typeof n === 'string' && /^[A-Za-z0-9_.-]{1,32}$/.test(n) && hostPorts.indexOf(dev) >= 0 && due.indexOf(n) < 0 &&
+				if (typeof n === 'string' && /^[A-Za-z0-9_.-]{1,32}$/.test(n) && portDevs.indexOf(dev) >= 0 && due.indexOf(n) < 0 &&
 				    !(swState[n] && asked - swState[n].at < SWITCH_MS)) due.push(n);
 			});
 			due.slice(0, 4).forEach(function(n) {
@@ -1435,9 +1450,7 @@ return view.extend(Object.assign({
 				var raw = { info: info, lost: lost, stat: r[1] || '', ifaces: r[2] || [], devs: r[3] || {}, wifi: wifiDevs, hints: self.hintsCache || {},
 					wifiMissing: wifiMissing, wiredPartial: wiredPartial, clientsPartial: wifiMissing || wiredPartial, thermal: r[6] || [],
 					fdb: Array.isArray(wiredReply.hosts) ? wiredReply.hosts : [], neigh: neigh, fdbCrowded: wiredReply.crowded === true, wiredOk: switches === wiredReply.switches, switches: switches, switchState: switchState,
-					/* no answer (an older plugin, a lookup not sent, a failed call)
-					   keeps the last one: no tunnel blinking off */
-					routes: r[8] && Array.isArray(r[8].routes) ? (self.kernelRoutes = r[8].routes) : (self.kernelRoutes || null),
+					routes: routes,
 					collector: null, wg: null, upnp: null, provided: null, traffic: traffic,
 					assoc: assoc, hapd: hapd, hapdStatus: hapdStatus, iwinfo: iwinfo, survey: survey, at: Date.now(), started: started };
 				return Promise.all([ collected, tunnels, provided, counted, mapped ]).then(function(x) { raw.collector = self.collectorAnswer(); raw.wg = x[1]; raw.provided = x[2]; raw.hw = x[3]; raw.upnp = self.upnpHas(); return raw; });
@@ -1483,6 +1496,8 @@ return view.extend(Object.assign({
 			portsSeen: false,
 			traffic: null, trafficRates: null, trafficPrev: null, trafficSeen: 0, trafficNew: 0, trafficAt: null,
 			ext: Object.create(null),
+			/* read once, with the system info of the same moment (model.crash) */
+			crash: model.crash(data.crash, data.raw && data.raw.info),
 			/* the main line counted by its switch port's chip (ingest): { key, sw, num, dev, rate, since, map } */
 			chip: null,
 			lastOk: 0, lastErr: null, paused: false
@@ -1698,7 +1713,7 @@ return view.extend(Object.assign({
 
 		this.stickyGen(m);
 		m.clients.forEach(function(c) { c.exp = insight.experience(c); c.firstSeen = p.state.firstSeen[c.mac]; c.isNew = !!p.isNew[c.mac]; });
-		st.health = insight.health(m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, quiet: this.quiet });
+		st.health = insight.health(m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, crash: st.crash, quiet: this.quiet });
 		st.summary = insight.summary(st.health);
 		st.radioInsights = insight.radioInsights(m.radios, st.radioRates);
 		st.talkers = this.talkers(m);
@@ -1993,7 +2008,7 @@ return view.extend(Object.assign({
 	paintFast: function() {
 		var st = this.st;
 		if (!this.m || !this.el || !this.el.root) return;
-		st.health = insight.health(this.m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, quiet: this.quiet });
+		st.health = insight.health(this.m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, crash: st.crash, quiet: this.quiet });
 		st.summary = insight.summary(st.health);
 		this.paintHead();
 		this.paintHealth();
@@ -2210,7 +2225,7 @@ return view.extend(Object.assign({
 		this.stickyGen(m);
 		m.clients.forEach(function(c) { c.exp = insight.experience(c); c.firstSeen = st.presence && st.presence.firstSeen[c.mac]; c.isNew = !!st.isNew[c.mac]; });
 		st.talkers = this.talkers(m);
-		st.health = insight.health(m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, quiet: this.quiet });
+		st.health = insight.health(m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, crash: st.crash, quiet: this.quiet });
 		st.summary = insight.summary(st.health);
 		this.m = m;
 		this.paint();
@@ -2759,8 +2774,10 @@ return view.extend(Object.assign({
 		el.swap = E('div', { 'class': 'vt-swap' });
 		el.storage = E('div', { 'class': 'vt-storage' });
 		el.fw = E('div', { 'class': 'vt-fw' });
+		el.sysCrash = E('div', { 'class': 'vt-hint vt-sys-crash' });
 		return this.foldable('sys', E('section', { 'class': 'vt-tile vt-sys', 'aria-label': _('System') }, [
 			tileHead('cpu', _('System'), [ el.sysUptime, this.foldButton('sys', _('Show or hide system details')) ]),
+			el.sysCrash,
 			E('div', { 'class': 'vt-sys-cpu' }, [
 				E('div', { 'class': 'vt-sys-cpu-l' }, [
 					E('span', { 'class': 'vt-label' }, [ _('CPU', 'vantage') ]),
@@ -2782,9 +2799,21 @@ return view.extend(Object.assign({
 		]));
 	},
 
+	/* the System tile's line about the last crash kept (luci.vantage
+	   crash), its panic's reason as the tooltip; null without one */
+	crashHint: function() {
+		var last = this.st.crash && this.st.crash.last;
+		if (!last) return null;
+		return { text: _('Last crash: %s').format(insight.crashWhen(last)) + ' · ' + insight.crashText(last), title: last.reason || '' };
+	},
+
 	paintSystem: function() {
 		var el = this.el, d = this.m.device, cpu = this.cpuShown();
 		txt(el.sysUptime, d.uptime != null ? _('Up %s').format(fmt.duration(d.uptime)) : '');
+		var hint = this.crashHint();
+		el.sysCrash.hidden = !hint;
+		txt(el.sysCrash, hint ? hint.text : '');
+		setTitle(el.sysCrash, hint ? hint.title : '');
 		txt(el.cpuVal, cpu ? Math.round(cpu.pct) + '%' : fmt.DASH);
 		el.cpuVal.className = 'vt-big vt-tn' + (cpu && cpu.pct >= 90 ? ' vt-t-err' : cpu && cpu.pct >= 70 ? ' vt-t-warn' : '');
 		txt(el.cpuLoad, _('Load avg %s').format(d.load.map(fmt.load).join(' · ')));
@@ -3646,7 +3675,7 @@ return view.extend(Object.assign({
 	rehealth: function() {
 		var st = this.st;
 		if (!this.m || !st) return;
-		st.health = insight.health(this.m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, quiet: this.quiet });
+		st.health = insight.health(this.m, { cpu: this.cpuShown(), uplinkRate: st.uplinkRate, temps: st.temps, crash: st.crash, quiet: this.quiet });
 		st.summary = insight.summary(st.health);
 		this.paint();
 	},

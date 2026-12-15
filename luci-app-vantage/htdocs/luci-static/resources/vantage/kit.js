@@ -233,7 +233,7 @@ function fillBar(pct, level) {
 }
 
 /* each health check's own icon (insight.health ids) */
-var CHECK_ICONS = { uplink: 'port', cpu: 'cpu', memory: 'memory', radios: 'wifi', signal: 'signal', storage: 'disk' };
+var CHECK_ICONS = { uplink: 'port', cpu: 'cpu', memory: 'memory', radios: 'wifi', signal: 'signal', storage: 'disk', restart: 'warn' };
 
 /* -------------------------------------------------------------- helpers */
 

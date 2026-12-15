@@ -16,6 +16,9 @@ var WIRELESS_NAME = /^(wlan\d|phy[0-9a-z]*-|ath\d|wl\d|ra\d|rai\d|rax\d|mld\d)/;
 var MAX_BPS = 400e9;
 /* netifd protocols that tunnel IPv4 over an IPv6 uplink */
 var SOFTWIRE = /^(dslite|map|464xlat)$/;
+/* 2021-01-01 UTC: a crash stamped before it is a router whose clock was
+   not set yet (no real-time clock: 1970, or its build date) */
+var SET_CLOCK = 1609459200;
 
 function num(v) { v = +v; return isFinite(v) ? v : 0; }
 function finite(v) { return typeof v === 'number' && isFinite(v); }
@@ -350,6 +353,37 @@ return baseclass.extend({
 		}).filter(Boolean).sort(function(a, b) { return b.celsius - a.celsius; });
 	},
 
+	/* luci.vantage crash { pstore, now, crashes } with system info from
+	   the same moment -> { pstore, kept, last, sinceBoot }, or null
+	   without a reply. A record's at and the reply's now are the
+	   device's UTC clock, localtime its local one: their difference,
+	   to the quarter hour, is the time zone, and last.when the record's
+	   local time (UTC, utc: true, where that is not known). sinceBoot:
+	   whether the newest record came in the hour before this boot, so
+	   the crash restarted it; null where its time says nothing (a clock
+	   not set: 1970, or the build date before 2021) */
+	crash: function(reply, info) {
+		if (!reply || typeof reply !== 'object' || Array.isArray(reply)) return null;
+		var KINDS = { panic: 1, oops: 1, bug: 1, watchdog: 1 };
+		var str = function(v, re) { return typeof v === 'string' && re.test(v) ? v : ''; };
+		var list = arr(reply.crashes).filter(function(c) { return c && KINDS[c.kind] === 1; }).map(function(c) {
+			return { name: str(c.name, /^dmesg-[a-z0-9]{1,16}-[0-9]{1,3}$/), at: finite(c.at) && c.at >= 0 ? Math.floor(c.at) : null, kind: c.kind,
+				reason: str(c.reason, /^[A-Za-z0-9 _.,:()\/'!=-]{1,120}$/), fn: str(c.fn, /^[A-Za-z0-9_.]{1,64}$/), module: str(c.module, /^[A-Za-z0-9_]{1,64}$/) };
+		}).sort(function(a, b) { return (b.at == null ? -1 : b.at) - (a.at == null ? -1 : a.at); });
+		var last = list[0] || null, sinceBoot = null;
+		info = obj(info);
+		var off = finite(reply.now) && finite(info.localtime) ? Math.round((info.localtime - reply.now) / 900) * 900 : null;
+		/* time zones run from UTC-12 to UTC+14 */
+		if (off != null && (off < -12 * 3600 || off > 14 * 3600)) off = null;
+		if (last) {
+			last.when = last.at == null ? null : last.at + (off || 0);
+			last.utc = off == null;
+			var boot = off != null && finite(info.uptime) ? info.localtime - info.uptime : null;
+			if (boot != null && last.at != null && last.at >= SET_CLOCK) sinceBoot = last.when >= boot - 3600 && last.when <= boot + 60;
+		}
+		return { pstore: reply.pstore === true, kept: list.length, last: last, sinceBoot: sinceBoot };
+	},
+
 	/* ---------------------------------------------------------- memory */
 
 	/* One bar, three segments that add up to total:
@@ -547,13 +581,14 @@ return baseclass.extend({
 		var ports = arr(sw.ports).slice(0, 64).map(obj).filter(function(p) { return finite(p.num) && p.num >= 0 && p.num < 64; }).map(function(p) {
 			var s = byNum[p.num], role = typeof p.role === 'string' && /^[a-z0-9]{1,16}$/.test(p.role) ? p.role.toUpperCase() : null;
 			var link = known ? !!(s && s.link === true) : null;
+			var boardLabel = role && finite(p.index) ? role + ' ' + p.index : null;
 			if (link) up++;
 			return {
 				num: p.num,
 				alone: p.vlans === 1,
 				/* "LAN 2" where board.json numbers the ports by role, else
 				   swconfig's own number: four "LAN" would tell them apart */
-				label: role && finite(p.index) ? role + ' ' + p.index : _('Port %d').format(p.num),
+				label: boardLabel || _('Port %d').format(p.num), boardLabel: boardLabel,
 				link: link,
 				speed: link && finite(s.speed) && s.speed > 0 ? { mbps: s.speed, duplex: s.duplex === true ? 'full' : s.duplex === false ? 'half' : null } : null
 			};
@@ -1738,7 +1773,18 @@ return baseclass.extend({
 			var mac = macOf(hop, l3);
 			return mac ? linePort(mac, l3) : null;
 		}, kernel).slice(0, MAX_LINES))) : [];
-		uplinks.forEach(function(u) { u.minus = self.lineVlans(u, devs, raw.ifaces); u.chip = self.lineChip(u, raw.switches); });
+		uplinks.forEach(function(u) {
+			u.minus = self.lineVlans(u, devs, raw.ifaces);
+			u.chip = self.lineChip(u, raw.switches);
+			var sw = self.switchOf(raw.switches, raw.switchState, u.dev) ||
+				self.switchOf(raw.switches, raw.switchState, u.statsDev);
+			if (!sw) return;
+
+			/* The VLAN inherits the CPU-facing speed. Only one known member
+			   identifies an external port, and its label must come from the board. */
+			var port = sw.ports.length === 1 ? sw.ports[0] : null;
+			u.portLink = { dev: (port && port.boardLabel) || u.dev, speed: port ? port.speed : null };
+		});
 		/* hosts on a network without a bridge (#178: `lan` set on eth0
 		   itself): the neighbours the kernel had confirmed on its device
 		   (luci.vantage wired's `neighbours`), wired hosts on that device,
