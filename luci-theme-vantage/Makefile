@@ -62,8 +62,8 @@ define Package/luci-theme-vantage/postrm
 exit 0
 endef
 
-# In the LuCI tree (themes/luci-theme-vantage) use $(TOPDIR)/feeds/luci/luci.mk; built from
+# In the LuCI tree (themes/luci-theme-vantage) use ../../luci.mk; built from
 # an external feed, use the luci feed installed in the build tree.
-include $(if $(wildcard $(CURDIR)/$(TOPDIR)/feeds/luci/luci.mk),$(CURDIR)/../../luci.mk,$(TOPDIR)/feeds/luci/luci.mk)
+include $(if $(wildcard $(CURDIR)/../../luci.mk),$(CURDIR)/../../luci.mk,$(TOPDIR)/feeds/luci/luci.mk)
 
 # call BuildPackage - OpenWrt buildroot signature
