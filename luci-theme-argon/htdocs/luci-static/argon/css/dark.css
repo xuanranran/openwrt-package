@@ -36,7 +36,7 @@ body {
 .main {
   --argon-primary-button-bg: var(--primary);
   --argon-primary-button-text: #fff;
-  --argon-menu-highlight-text: #fff;
+  --argon-nav-fill: var(--dark-accent-fill, var(--dark-primary));
 }
 
 [data-page="admin-system-admin-sshkeys"] #view .cbi-dynlist {
@@ -142,17 +142,6 @@ header::after {
   background: none !important;
 }
 
-.main .main-left .nav .slide .menu.active {
-  background-color: #483d8b !important;
-  background-color: var(--dark-primary) !important;
-  color: #cccccc !important;
-}
-
-.main .main-left .nav>li>a:first-child.active {
-  background: #483d8b;
-  background: var(--dark-primary)
-}
-
 .main .main-left .nav li.slide .slide-menu li::after {
   background: #483d8b;
   background: var(--dark-primary)
@@ -170,6 +159,11 @@ header::after {
   background-color: #483d8b !important;
   background-color: var(--dark-primary) !important;
   color: #cccccc !important;
+}
+
+.main .main-left .nav > li > a:first-child:is(.active, :hover) {
+  background-color: var(--argon-nav-fill) !important;
+  color: var(--argon-menu-highlight-text) !important;
 }
 
 .main .main-left::-webkit-scrollbar-thumb {

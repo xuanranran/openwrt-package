@@ -859,7 +859,8 @@ small {
 .main {
   --argon-primary-button-bg: var(--light-primary-button-bg, #576bdc);
   --argon-primary-button-text: var(--light-primary-button-text, #fff);
-  --argon-menu-highlight-text: var(--light-menu-highlight-text, #fff);
+  --argon-nav-fill: var(--light-accent-fill, #596cd9);
+  --argon-menu-highlight-text: #fff;
   position: relative;
   top: 0;
   bottom: 0;
@@ -952,8 +953,9 @@ header {
 
 header.bg-primary {
   --header-color: var(--light-on-primary, #000);
+  --argon-header-fill: var(--primary);
   background-color: #5e72e4 !important;
-  background-color: var(--primary) !important
+  background-color: var(--argon-header-fill) !important
 }
 
 header::after {
@@ -962,7 +964,7 @@ header::after {
   height: 2rem;
   width: 100%;
   background-color: #5e72e4 !important;
-  background-color: var(--primary) !important
+  background-color: var(--argon-header-fill, var(--primary)) !important
 }
 
 header .fill {
@@ -1165,7 +1167,7 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
 .main .main-left .nav>li>a:first-child.active {
   color: var(--argon-menu-highlight-text);
   background: #5e72e4;
-  background: var(--primary)
+  background: var(--argon-nav-fill)
 }
 
 .main .main-left .nav>li>a:first-child.active::before {
@@ -1181,11 +1183,16 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
   cursor: pointer;
   color: var(--argon-menu-highlight-text);
   background: #5e72e4;
-  background: var(--primary)
+  background: var(--argon-nav-fill)
 }
 
 .main .main-left .nav>li>a:first-child:hover::before {
   color: var(--argon-menu-highlight-text) !important
+}
+
+/* Keep the selected or hovered disclosure glyph on the same contrasting fill. */
+.main .main-left .nav>li>a:first-child:hover::after {
+  color: var(--argon-menu-highlight-text);
 }
 
 .main .main-left .nav>li>a:first-child::before {
@@ -1321,7 +1328,7 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
 .main .main-left .nav li .menu.active {
   color: var(--argon-menu-highlight-text);
   background: #5e72e4;
-  background: var(--primary)
+  background: var(--argon-nav-fill)
 }
 
 .main .main-left .nav li .menu.active::before {
@@ -1337,7 +1344,7 @@ div[style="width:100%;height:300px;border:1px solid #000;background:#fff"] {
   cursor: pointer;
   color: var(--argon-menu-highlight-text);
   background: #5e72e4;
-  background: var(--primary)
+  background: var(--argon-nav-fill)
 }
 
 .main .main-left .nav li .menu:hover::before {
@@ -6441,6 +6448,11 @@ html[data-darkmode="true"] [data-page^="admin-services-openclash"] .oc #dns-rc-o
     visibility: visible;
   }
 
+  header.bg-primary {
+    --header-color: #fff;
+    --argon-header-fill: var(--light-accent-fill, #596cd9);
+  }
+
   .main-right {
     width: 100%
   }
@@ -6906,6 +6918,22 @@ div#add_link_div {
 }
 
 /* Stock status overview (not luci-mod-dashboard). */
+/* The sidebar can leave NSS a narrow value cell even on a tablet. */
+@media screen and (max-width: 1152px) {
+  :is([data-page="admin-status"], [data-page="admin-status-overview"]) .td:has(> .nss-pills) {
+    container: nss-readings / inline-size;
+    min-inline-size: min(100%, 12em);
+  }
+}
+
+@container nss-readings (max-width: 24em) {
+  .nss-pills:has(> span + span) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto) max-content;
+    max-inline-size: 100%;
+  }
+}
+
 body[data-page="admin-status-overview"] .argon-lease-list {
   container: argon-lease-list / inline-size;
 }
@@ -7259,6 +7287,32 @@ body[data-page="admin-status-overview"] .argon-lease-list {
   [data-page="admin-system-admin-repokeys"] .cbi-dynlist .add-item textarea.cbi-input-text {
     max-width: 100vw;
   }
+}
+
+/* OpenClash keeps its semantic colors; only primary controls use this fill. */
+html:not([data-darkmode="true"]) [data-page^="admin-services-openclash"] :is(
+  .cbi-button:is(.cbi-button-add, .cbi-button-apply, .cbi-button-edit, .cbi-button-link, .cbi-button-positive, .cbi-button-reload, .cbi-button-save, .cbi-button-action),
+  input:is(.cbi-input-apply, .cbi-input-reload, .cbi-input-save),
+  .btn.primary,
+  .oc .oix-btn-primary
+) {
+  color: #fff !important;
+  border-color: var(--light-accent-fill, #596cd9) !important;
+  background: var(--light-accent-fill, #596cd9) !important;
+}
+
+html:not([data-darkmode="true"]) [data-page^="admin-services-openclash"] .oc :is(
+  .radio-button input[type="radio"]:checked + label,
+  :is(#tab-header, [id^="tab-header-openclash-"]) > :is(ul.cbi-tabmenu, ul.oc-tabmenu) > :is(li.cbi-tab, li.oc-tab)
+) {
+  color: #fff !important;
+  border-color: var(--light-accent-fill, #596cd9) !important;
+  background: var(--light-accent-fill, #596cd9) !important;
+}
+
+html:not([data-darkmode="true"]) [data-page^="admin-services-openclash"] .oc
+  :is(#tab-header, [id^="tab-header-openclash-"]) > :is(ul.cbi-tabmenu, ul.oc-tabmenu) > :is(li.cbi-tab, li.oc-tab) > a {
+  color: #fff !important;
 }
 
 /* luci-app-openclash */

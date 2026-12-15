@@ -38,7 +38,9 @@ return baseclass.extend({
 	   (model.wired: no Wi-Fi checks)
 	   -> [ { id, level, title, value, reason, detail, page } ]
 	   value and reason are short enough for a health chip; detail is the
-	   full sentence (tooltip / accessible description). */
+	   full sentence (tooltip / accessible description). sens: the part of
+	   the reason that names a client, sensTip: the detail names something
+	   (both for Hide details for screenshots) */
 	health: function(model, live) {
 		model = model || {};
 		live = live || {};
@@ -66,7 +68,7 @@ return baseclass.extend({
 				detail: (up.speed ? _('%s up at %s').format(up.dev, speedLong(up.speed.mbps)) : _('%s up').format(up.dev)) +
 					(up.gateway ? ', ' + _('gateway %s').format(up.gateway) : '') +
 					(rate ? '; ' + _('now %s down, %s up').format(fmt.bits(rate.rx), fmt.bits(rate.tx)) : ''),
-				page: PAGES.network });
+				page: PAGES.network, sensTip: !!up.gateway });
 		}
 
 		/* CPU */
@@ -169,7 +171,7 @@ return baseclass.extend({
 			detail: _('%s at %s; below %s roaming and throughput suffer').format(weak[0].name, fmt.dbm(weak[0].signal), fmt.dbm(WEAK_DBM)), page: PAGES.wireless,
 			/* one weak client opens its details, several the list of them
 			   (the weakest's details where the layout hides that list) */
-			client: weak[0].mac, list: weak.length > 1 ? 'weak' : null });
+			client: weak[0].mac, list: weak.length > 1 ? 'weak' : null, sens: weak[0].name, sensTip: true });
 		/* all fine: the weakest, which is how close the network is to a problem */
 		else if (!counted.length) out.push({ id: 'signal', level: 'ok', title: _('Signal'), value: fmt.DASH,
 			reason: _('No warnings asked for'), detail: _('Every client here is set not to warn about its signal'), page: PAGES.wireless });

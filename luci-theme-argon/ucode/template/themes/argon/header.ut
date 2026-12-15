@@ -19,7 +19,7 @@
 {%
 	import { access, readfile, stat } from 'fs';
 	import { cursor } from 'uci';
-	import { dark_palette, appearance_modes, on_primary } from 'luci.argon-palette';
+	import { accent_fill, dark_palette, appearance_modes, on_primary } from 'luci.argon-palette';
 	import { srand } from 'math';
 	import { getuid, getspnam } from 'luci.core';
 
@@ -141,13 +141,14 @@
 			--primary: {{ primary }};
 			--light-primary: {{ primary }};
 			--light-on-primary: {{ on_primary(primary) }};
+			--light-accent-fill: {{ accent_fill(primary) }};
 			{% if (custom_primary): %}
 			--light-primary-button-bg: var(--light-primary);
 			--light-primary-button-text: var(--light-on-primary);
-			--light-menu-highlight-text: var(--light-on-primary);
 			{% endif %}
 			--dark-primary: {{ dark_primary }};
 			--dark-on-primary: {{ palette.on_primary }};
+			--dark-accent-fill: {{ accent_fill(dark_primary) }};
 			--dark-link-color: {{ palette.link }};
 			--dark-focus-ring: {{ palette.focus }};
 			--dark-control-focus: {{ palette.control_focus }};

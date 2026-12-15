@@ -85,6 +85,18 @@ function encode(v) {
 	return int((x < 0 ? 0 : x > 1 ? 1 : x) * 255 + 0.5);
 }
 
+export function accent_fill(color) {
+	color = normalize_hex(color) ?? '#5e72e4';
+	const l = luminance(color);
+	if (1.05 / (l + 0.05) >= 4.5)
+		return color;
+
+	// Leave room for rounding while preserving hue in linear RGB.
+	const scale = (1.05 / 4.6 - 0.05) / l;
+	const channels = map(rgb(color), channel => encode(linear(channel) * scale));
+	return sprintf('#%02x%02x%02x', channels[0], channels[1], channels[2]);
+};
+
 function tone(seed, lightness, scale) {
 	let lo = 0, hi = scale;
 	let v = linear_rgb(lightness, seed[1] * hi, seed[2] * hi);
