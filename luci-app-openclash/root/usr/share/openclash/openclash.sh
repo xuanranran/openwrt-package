@@ -182,69 +182,54 @@ config_cus_up()
          LOG_OUT "Config File【$name】Start Picking Nodes..."
          OC_CFG_FILE="$CFG_FILE" OC_KEY_MATCH="$key_match_param" OC_KEY_EX_MATCH="$key_ex_match_param" ruby -ryaml -rYAML -I "/usr/share/openclash" -E UTF-8 -e "
          begin
-            threads = [];
             Value = YAML.load_file(ENV['OC_CFG_FILE']);
-            if Value.is_a?(Hash) and Value.has_key?('proxies') and not Value['proxies'].to_a.empty? then
-               Value['proxies'].reverse.each{
-               |x|
-                  if not ENV['OC_KEY_MATCH'].empty? then
-                     threads << YAML::Inline.new {
-                        if not Regexp.new(ENV['OC_KEY_MATCH'], Regexp::IGNORECASE) =~ x['name'] then
-                           Value['proxies'].delete(x)
-                           Value['proxy-groups'].each{
-                              |g|
-                              g['proxies'].reverse.each{
-                                 |p|
-                                 if p == x['name'] then
-                                    g['proxies'].delete(p)
-                                 end;
-                              };
-                           };
-                        end;
-                     };
-                  end;
-                  if not ENV['OC_KEY_EX_MATCH'].empty? then
-                     threads << YAML::Inline.new {
-                        if Regexp.new(ENV['OC_KEY_EX_MATCH'], Regexp::IGNORECASE) =~ x['name'] then
-                           if Value['proxies'].include?(x) then
-                              Value['proxies'].delete(x)
-                              Value['proxy-groups'].each{
-                                 |g|
-                                 g['proxies'].reverse.each{
-                                    |p|
-                                    if p == x['name'] then
-                                       g['proxies'].delete(p)
-                                    end;
-                                 };
-                              };
-                           end;
-                        end;
-                     };
-                  end;
-               };
-            end;
-            if Value.is_a?(Hash) and Value.key?('proxy-providers') and not Value['proxy-providers'].nil? then
-               Value['proxy-providers'].values.each do
-                  |i|
-                  threads << YAML::Inline.new {
-                     if not ENV['OC_KEY_MATCH'].empty? then
-                        i['filter'] = '(?i)' + ENV['OC_KEY_MATCH'];
+            match_key = ENV['OC_KEY_MATCH'].to_s;
+            exclude_key = ENV['OC_KEY_EX_MATCH'].to_s;
+            match_re = match_key.empty? ? nil : Regexp.new(match_key, Regexp::IGNORECASE);
+            exclude_re = exclude_key.empty? ? nil : Regexp.new(exclude_key, Regexp::IGNORECASE);
+            if Value.is_a?(Hash) then
+               if Value['proxies'].is_a?(Array) then
+                  removed = {};
+                  Value['proxies'].reject!{
+                  |x|
+                     if x.is_a?(Hash) then
+                        name = x['name'].to_s;
+                        drop = (match_re && match_re !~ name) || (exclude_re && exclude_re =~ name);
+                        removed[name] = true if drop;
+                        drop;
+                     else
+                        false;
                      end;
-                     if not ENV['OC_KEY_EX_MATCH'].empty? then
-                        i['exclude-filter'] = '(?i)' + ENV['OC_KEY_EX_MATCH'];
+                  };
+                  if not removed.empty? and Value['proxy-groups'].is_a?(Array) then
+                     Value['proxy-groups'].each{
+                     |g|
+                        if g.is_a?(Hash) and g['proxies'].is_a?(Array) then
+                           g['proxies'].reject!{ |p| removed[p] };
+                        end;
+                     };
+                  end;
+               end;
+               if Value['proxy-providers'].is_a?(Hash) then
+                  Value['proxy-providers'].each_value{
+                  |i|
+                     next unless i.is_a?(Hash);
+                     if not match_key.empty? then
+                        i['filter'] = '(?i)' + match_key;
+                     end;
+                     if not exclude_key.empty? then
+                        i['exclude-filter'] = '(?i)' + exclude_key;
                      end;
                   };
                end;
+               begin
+                  YAML.dump(Value, ENV['OC_CFG_FILE']);
+               rescue Exception => e
+                  YAML.LOG_ERROR('Write file failed:【%s】' % [e.message])
+               end;
             end;
-            threads.each(&:join);
          rescue Exception => e
             YAML.LOG_ERROR('Filter Proxies Failed,【' + e.message + '】');
-         ensure
-            begin
-               YAML.dump(Value, ENV['OC_CFG_FILE']);
-            rescue Exception => e
-               YAML.LOG_ERROR('Write file failed:【%s】' % [e.message])
-            end
          end" 2>/dev/null >> $LOG_FILE
       fi
    fi

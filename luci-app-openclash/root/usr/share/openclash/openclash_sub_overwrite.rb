@@ -44,14 +44,14 @@ def merge_map(base, extra)
     base
 end
 
-def extract_configs(paths)
+def extract_configs(paths, loaded = {})
     proxy_servers = []
     policies = {}
     nameservers = []
     hosts = {}
 
     paths.each do |path|
-        config = YAML.load_file(path)
+        config = loaded[path] || YAML.load_file(path)
         raise "invalid config: #{path}" unless config.is_a?(Hash)
 
         dns = config['dns']
@@ -80,11 +80,15 @@ def extract_configs(paths)
     yaml.sub(/\A---\s*\n/, '').rstrip + "\n"
 end
 
-def config_content?(path)
-    config = YAML.load_file(path)
+def config_mapping?(config)
     config.is_a?(Hash) && !(config.keys.map(&:to_s) & CONFIG_KEYS).empty?
+end
+
+def load_config(path)
+    config = YAML.load_file(path)
+    config_mapping?(config) ? config : nil
 rescue StandardError
-    false
+    nil
 end
 
 def module_content?(path)
@@ -109,8 +113,11 @@ if command == 'extract'
     exit 0
 end
 
+configs = {}
 kinds = ARGV.map do |path|
-    if config_content?(path)
+    config = load_config(path)
+    if config
+        configs[path] = config
         :config
     elsif module_content?(path)
         :module
@@ -125,7 +132,7 @@ exit 5 if kinds.first == :module && ARGV.length > 1
 
 if kinds.first == :config
     begin
-        block = extract_configs(ARGV)
+        block = extract_configs(ARGV, configs)
     rescue StandardError
         exit 4
     end

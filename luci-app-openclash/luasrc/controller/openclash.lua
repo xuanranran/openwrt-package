@@ -965,22 +965,34 @@ function get_sub_url(filename)
 			begin
 				config = YAML.load_file(ARGV[0])
 				providers = []
-				if config && config["proxy-providers"]
+				if config.is_a?(Hash) && config["proxy-providers"].is_a?(Hash)
 					config["proxy-providers"].each do |name, provider|
 						# The account provider keeps a placeholder address that cannot be requested
-						if provider && provider["url"] && !provider["url"].to_s.empty? && !provider["url"].to_s.include?(".invalid/")
-							providers << {"name" => name, "url" => provider["url"].to_s}
-						end
+						next unless provider.is_a?(Hash)
+						url = provider["url"].to_s
+						next if url.empty? || url.include?(".invalid/")
+						providers << [name.to_s, url]
 					end
 				end
 				# Manual JSON output (ruby-json is not a dependency)
+				escape = lambda do |value|
+					value.gsub(/[\\"\x00-\x1f]/) do |char|
+						case char
+						when "\\" then "\\\\"
+						when "\"" then "\\\""
+						when "\n" then "\\n"
+						when "\r" then "\\r"
+						when "\t" then "\\t"
+						when "\b" then "\\b"
+						when "\f" then "\\f"
+						else "\\u" + char.ord.to_s(16).rjust(4, "0")
+						end
+					end
+				end
 				result = "["
 				providers.each_with_index do |p, i|
 					result << "," if i > 0
-					# Escape quotes in name and URL
-					name_escaped = p["name"].gsub("\"", "\\\\\"")
-					url_escaped = p["url"].gsub("\"", "\\\\\"")
-					result << "{\"name\":\"#{name_escaped}\",\"url\":\"#{url_escaped}\"}"
+					result << "{\"name\":\"" + escape.call(p[0]) + "\",\"url\":\"" + escape.call(p[1]) + "\"}"
 				end
 				result << "]"
 				puts result
@@ -4281,10 +4293,12 @@ function action_switch_oc_setting()
 						config_path = ENV['OC_CONFIG_PATH']
 
 						config = File.exist?(config_path) ? YAML.load_file(config_path) : {}
+						config = {} unless config.is_a?(Hash)
+						sniffer = config['sniffer']
 
-						if config['sniffer']&.dig('enable') == true &&
-						   config['sniffer']&.dig('parse-pure-ip') == true &&
-						   config['sniffer']&.dig('sniff')
+						if sniffer.is_a?(Hash) && sniffer['enable'] == true &&
+						   sniffer['parse-pure-ip'] == true &&
+						   sniffer['sniff']
 							exit 0
 						end
 
@@ -4298,7 +4312,7 @@ function action_switch_oc_setting()
 						if File.exist?(custom_sniffer_path)
 							begin
 								custom_sniffer = YAML.load_file(custom_sniffer_path)
-								if custom_sniffer&.dig('sniffer')
+								if custom_sniffer.is_a?(Hash) && custom_sniffer['sniffer'].is_a?(Hash)
 									config['sniffer'].merge!(custom_sniffer['sniffer'])
 								end
 							rescue
@@ -4334,16 +4348,12 @@ function action_switch_oc_setting()
 					begin
 						config_path = ENV['OC_CONFIG_PATH']
 
-						if File.exist?(config_path)
-							config = YAML.load_file(config_path)
-							if config&.dig('sniffer', 'enable') == false
-								exit 0
-							end
-						else
-							config = {}
+						config = File.exist?(config_path) ? YAML.load_file(config_path) : {}
+						config = {} unless config.is_a?(Hash)
+						sniffer = config['sniffer']
+						if sniffer.is_a?(Hash) && sniffer['enable'] == false
+							exit 0
 						end
-
-						config ||= {}
 						config['sniffer'] = { 'enable' => false }
 
 						YAML.dump(config, config_path)
@@ -4375,25 +4385,23 @@ function action_switch_oc_setting()
 					config_path = ENV['OC_CONFIG_PATH']
 					target_value = %s
 
-					if File.exist?(config_path)
-						config = YAML.load_file(config_path)
-						if config&.dig('dns', 'respect-rules') == target_value
-							if target_value == true && (!config&.dig('dns', 'proxy-server-nameserver') || config['dns']['proxy-server-nameserver'].empty?)
-							else
-								exit 0
-							end
+					config = File.exist?(config_path) ? YAML.load_file(config_path) : {}
+					config = {} unless config.is_a?(Hash)
+					config['dns'] = {} unless config['dns'].is_a?(Hash)
+					dns = config['dns']
+					nameservers = dns['proxy-server-nameserver']
+
+					if dns['respect-rules'] == target_value
+						if target_value == false || (nameservers.is_a?(Array) && !nameservers.empty?)
+							exit 0
 						end
-					else
-						config = {}
 					end
 
-					config ||= {}
-					config['dns'] ||= {}
-					config['dns']['respect-rules'] = target_value
+					dns['respect-rules'] = target_value
 
 					if target_value == true
-						if !config['dns']['proxy-server-nameserver'] || config['dns']['proxy-server-nameserver'].empty?
-							config['dns']['proxy-server-nameserver'] = ['114.114.114.114', '119.29.29.29', '8.8.8.8', '1.1.1.1']
+						if !nameservers.is_a?(Array) || nameservers.empty?
+							dns['proxy-server-nameserver'] = ['114.114.114.114', '119.29.29.29', '8.8.8.8', '1.1.1.1']
 						end
 					end
 

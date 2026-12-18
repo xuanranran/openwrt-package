@@ -4122,18 +4122,23 @@ get_config()
    http_port=$(uci_get_config "http_port")
    socks_port=$(uci_get_config "socks_port")
    enable_redirect_dns=$(uci_get_config "enable_redirect_dns" || echo 1)
-   if [ "$(uci_get_config "fakeip_range")"  = "0" ]; then
-      fakeip_range=$(ruby_read "$RAW_CONFIG_FILE" "['dns']['fake-ip-range']")
-   else
-      fakeip_range=$(uci_get_config "fakeip_range")
+   fakeip_range_option=$(uci_get_config "fakeip_range")
+   fakeip_range6_option=$(uci_get_config "fakeip_range6")
+   fakeip_range=""
+   fakeip_range6=""
+   if [ "$fakeip_range_option" = "0" ] || [ "$fakeip_range6_option" = "0" ]; then
+      fakeip_ranges=$(ruby -ryaml -rYAML -I "/usr/share/openclash" -E UTF-8 -e '
+         v = YAML.load_file(ARGV[0]) rescue nil
+         dns = v.is_a?(Hash) && v["dns"].is_a?(Hash) ? v["dns"] : {}
+         puts dns["fake-ip-range"].to_s
+         puts dns["fake-ip-range6"].to_s
+      ' "$RAW_CONFIG_FILE" 2>/dev/null)
+      fakeip_range=$(printf '%s\n' "$fakeip_ranges" | sed -n '1p')
+      fakeip_range6=$(printf '%s\n' "$fakeip_ranges" | sed -n '2p')
    fi
+   [ "$fakeip_range_option" != "0" ] && fakeip_range="$fakeip_range_option"
+   [ "$fakeip_range6_option" != "0" ] && fakeip_range6="$fakeip_range6_option"
    [ -z "$fakeip_range" ] && fakeip_range="198.18.0.1/16"
-
-   if [ "$(uci_get_config "fakeip_range6")"  = "0" ]; then
-      fakeip_range6=$(ruby_read "$RAW_CONFIG_FILE" "['dns']['fake-ip-range6']")
-   else
-      fakeip_range6=$(uci_get_config "fakeip_range6")
-   fi
    if [ -z "$fakeip_range6" ]; then
       fakeip_range6="2001:2::1/64"
       fake_ip_range6_enable=0
