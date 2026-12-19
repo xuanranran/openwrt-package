@@ -6110,6 +6110,15 @@ function action_template_preview()
 	})
 end
 
+local function convert_uploaded_overwrite(stage)
+	local converter = "/usr/share/openclash/openclash_sub_overwrite.rb"
+	if not fs.access(converter) then return nil end
+	local rc = SYS.call(string.format("ruby -ryaml -rYAML -I /usr/share/openclash -E UTF-8 %s normalize %s >/dev/null 2>&1",
+		UTIL.shellquote(converter), UTIL.shellquote(stage)))
+	if rc == 0 then return nil end
+	return "Invalid overwrite module content"
+end
+
 function action_upload_overwrite()
 	local overwrite_dir = "/etc/openclash/overwrite/"
 	local filename
@@ -6118,7 +6127,7 @@ function action_upload_overwrite()
 		if not is_safe_filename(filename) then return nil, "Invalid filename" end
 		nixio.fs.mkdir(overwrite_dir)
 		return overwrite_dir .. filename
-	end, nil, nil, install_module)
+	end, convert_uploaded_overwrite, nil, install_module)
 	HTTP.prepare_content("application/json")
 	if failure then HTTP.write_json({status = "error", message = failure}); return end
 
@@ -6406,7 +6415,7 @@ function action_overwrite_subscribe_info()
 				return
 			end
 			if need_download then
-				if content_type ~= "config" and content_type ~= "module" then
+				if content_type ~= "config" and content_type ~= "module" and content_type ~= "converted" then
 					respond_json({status="error", message="Invalid overwrite module content"})
 					return
 				end
@@ -6434,7 +6443,7 @@ function action_overwrite_subscribe_info()
 					if stored_ua == "" then stored_ua = nil end
 				else
 					stored_url = parsed_links[1] and parsed_links[1].url or url
-					stored_extract = nil
+					stored_extract = content_type == "converted" and "1" or nil
 					stored_ua = parsed_links[1] and parsed_links[1].ua or nil
 					if (not stored_ua or stored_ua == "") and normalized_links_text == existing_url and existing_ua ~= "" then
 						stored_ua = existing_ua
@@ -7999,6 +8008,19 @@ local function clients_neighbors(own_macs)
 	return map, v4_state, v4_mac, v4_dev
 end
 
+-- clients_wireless_online returns associated wireless client MACs as an online lookup.
+local function clients_wireless_online()
+	local online = {}
+	local out = SYS.exec("sh /usr/share/openclash/openclash_client_ac.sh wireless 2>/dev/null")
+	for mac in (out or ""):gmatch("[^\n]+") do
+		mac = mac:lower()
+		if mac:match("^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$") then
+			online[mac] = true
+		end
+	end
+	return online
+end
+
 -- stale neighbours are confirmed by a small batch of parallel pings, rotating across
 -- polls; the result is written back into the kernel neighbour state the next poll reads
 local function clients_probe_trigger(cache, candidates)
@@ -8165,6 +8187,7 @@ function action_clients_ac()
 	local cache = clients_cache_read()
 	local nets, own, own_macs = clients_local_nets(cache)
 	local ip6_by_mac, v4_state, v4_mac, v4_dev = clients_neighbors(own_macs)
+	local wireless = clients_wireless_online()
 	local ac_mode = clients_ac_mode()
 	local meta = clients_meta_read()
 	local lease_by_mac, lease_by_ip, lease_ip_by_mac = clients_device_names()
@@ -8214,8 +8237,11 @@ function action_clients_ac()
 		if mac and clients_is_lan_ip(ip, nets, own) then
 			ip_mac[ip] = { mac = mac, t = now }
 			local d = ensure(mac, ip)
+			if wireless[mac] then
+				d.online = true
+				probe[mac] = { t = now, ok = 1 }
 			-- DELAY/PROBE are transitional states, they are confirmed by ping below
-			if state == "STALE" or state == "DELAY" or state == "PROBE" then
+			elseif state == "STALE" or state == "DELAY" or state == "PROBE" then
 				local p = probe[mac]
 				-- a known-offline device stays offline until a reply is observed
 				if type(p) == "table" and (now - (tonumber(p.t) or 0) < CLIENTS_PROBE_TTL or p.ok == 0) then
@@ -8232,6 +8258,16 @@ function action_clients_ac()
 				d.online = true
 				probe[mac] = { t = now, ok = 1 }
 			end
+		end
+	end
+
+	for mac in pairs(wireless) do
+		if not own_macs[mac] then
+			local ip = lease_ip_by_mac[mac]
+			if ip and not clients_is_lan_ip(ip, nets, own) then ip = nil end
+			local d = ensure(mac, ip)
+			d.online = true
+			probe[mac] = { t = now, ok = 1 }
 		end
 	end
 
