@@ -35,7 +35,7 @@ define Package/luci-theme-win98/postinst
 }
 endef
 
-ifneq ($(wildcard $(TOPDIR)/feeds/luci/luci.mk),)
+ifneq ($(wildcard ../../luci.mk),)
 include $(TOPDIR)/feeds/luci/luci.mk
 else
 include $(TOPDIR)/feeds/luci/luci.mk

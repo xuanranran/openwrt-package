@@ -89,7 +89,7 @@ EOF
       fi
   elif [ "$DASH_NAME" = "Zashboard" ]; then
       UNPACK_FILE_DIR="/usr/share/openclash/ui/zashboard/"
-      DOWNLOAD_PATH="https://codeload.github.com/Zephyruso/zashboard/zip/refs/heads/gh-pages-cdn-fonts"
+      DOWNLOAD_PATH="https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-cdn-fonts.zip"
       FILE_PATH_INCLUDE="zashboard-gh-pages-cdn-fonts"
    else
       UNPACK_FILE_DIR="/usr/share/openclash/ui/metacubexd/"
