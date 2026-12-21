@@ -3,9 +3,9 @@
 $(eval $(call NetdataPlugin,go,plugin-go,ENABLE_PLUGIN_GO,Collectors: Go engine,@(aarch64||arm||i386||loongarch64||mips||mips64||mips64el||mipsel||riscv64||x86_64)))
 $(eval $(call NetdataPlugin,scripts,plugin-scripts,ENABLE_PLUGIN_SCRIPTS,Collectors: Nagios-compatible scripts,@(aarch64||arm||i386||loongarch64||mips||mips64||mips64el||mipsel||riscv64||x86_64)))
 $(eval $(call NetdataPlugin,statsd,plugin-statsd,ENABLE_PLUGIN_STATSD,Metrics: StatsD receiver,@(aarch64||arm||i386||loongarch64||mips||mips64||mips64el||mipsel||riscv64||x86_64)))
-$(eval $(call NetdataPlugin,otel,plugin-otel,ENABLE_PLUGIN_OTEL,Telemetry: OpenTelemetry metrics logs and traces,@(aarch64||x86_64)))
-$(eval $(call NetdataPlugin,netflow,plugin-netflow,ENABLE_PLUGIN_NETFLOW,Network: NetFlow IPFIX and sFlow receiver,@(aarch64||x86_64)))
-$(eval $(call NetdataPlugin,systemd-journal,plugin-systemd-journal,ENABLE_PLUGIN_SYSTEMD_JOURNAL,Logs: read journal files without systemd,@(aarch64||x86_64)))
+$(eval $(call NetdataPlugin,otel,plugin-otel,ENABLE_PLUGIN_OTEL,Telemetry: OpenTelemetry metrics logs and traces,+RUST_PREFER_DYNAMIC:libstd-rust @(aarch64||x86_64)))
+$(eval $(call NetdataPlugin,netflow,plugin-netflow,ENABLE_PLUGIN_NETFLOW,Network: NetFlow IPFIX and sFlow receiver,+RUST_PREFER_DYNAMIC:libstd-rust @(aarch64||x86_64)))
+$(eval $(call NetdataPlugin,systemd-journal,plugin-systemd-journal,ENABLE_PLUGIN_SYSTEMD_JOURNAL,Logs: read journal files without systemd,+RUST_PREFER_DYNAMIC:libstd-rust @(aarch64||x86_64)))
 $(eval $(call NetdataPlugin,ebpf,plugin-ebpf,ENABLE_PLUGIN_EBPF,Kernel: eBPF CO-RE collectors,+libelf @(aarch64||x86_64)))
 
 # Go is one executable; collector configuration is owned by separate subpackages.
