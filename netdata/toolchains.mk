@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
-NETDATA_GO_SELECTED:=$(strip $(foreach p,go scripts statsd,$(CONFIG_PACKAGE_netdata-plugin-$(p))))
+NETDATA_GO_PLUGINS:=go scripts statsd ipmi ebpf netflow
+NETDATA_GO_SELECTED:=$(strip $(foreach p,$(NETDATA_GO_PLUGINS),$(CONFIG_PACKAGE_netdata-plugin-$(p))))
 NETDATA_RUST_SELECTED:=$(strip $(foreach p,otel netflow systemd-journal,$(CONFIG_PACKAGE_netdata-plugin-$(p))))
 
 # DUMP scans do not load .config; keep conditional dependencies discoverable.
-PKG_BUILD_DEPENDS+=$(foreach p,go scripts statsd,PACKAGE_netdata-plugin-$(p)&&NETDATA_FEED_TOOLCHAINS:golang1.27/host)
+PKG_BUILD_DEPENDS+=$(foreach p,$(NETDATA_GO_PLUGINS),PACKAGE_netdata-plugin-$(p)&&NETDATA_FEED_TOOLCHAINS:golang1.27/host)
 PKG_BUILD_DEPENDS+=$(foreach p,otel netflow systemd-journal,PACKAGE_netdata-plugin-$(p)&&NETDATA_FEED_TOOLCHAINS:$(if $(NETDATA_CORE_RUST),libstd-rust,rust/host))
 
 ifneq ($(NETDATA_GO_SELECTED),)

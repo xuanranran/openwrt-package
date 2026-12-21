@@ -1,9 +1,6 @@
-From: OpenWrt Netdata maintainers
-Subject: [PATCH] cmake: give log2journal its own install component
-
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -3825,11 +3825,11 @@
+--- a/packaging/cmake/Modules/NetdataLog2Journal.cmake
++++ b/packaging/cmake/Modules/NetdataLog2Journal.cmake
+@@ -48,10 +48,10 @@
          netdata_add_libyaml_to_target(log2journal)
  
          install(TARGETS log2journal
@@ -14,5 +11,5 @@ Subject: [PATCH] cmake: give log2journal its own install component
          install(DIRECTORY src/collectors/log2journal/log2journal.d
 -                COMPONENT netdata
 +                COMPONENT tools-log2journal
-                 DESTINATION usr/lib/netdata/conf.d)
+                 DESTINATION ${LIBCONFIG_DEST})
  endif()

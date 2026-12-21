@@ -1,15 +1,9 @@
-From: OpenWrt Netdata maintainers
-Subject: [PATCH] cmake: build snappy when remote-write is selected
-
-OpenWrt does not currently ship a snappy package. Build a static copy only
-for the optional Prometheus remote-write exporter.
-
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -3637,6 +3637,21 @@
+--- a/packaging/cmake/Modules/NetdataDaemon.cmake
++++ b/packaging/cmake/Modules/NetdataDaemon.cmake
+@@ -137,6 +137,21 @@
+ endif()
  
  if(ENABLE_EXPORTER_PROMETHEUS_REMOTE_WRITE)
-         pkg_check_modules(SNAPPY snappy)
 +        if(NOT SNAPPY_FOUND)
 +                include(FetchContent)
 +                set(SNAPPY_BUILD_TESTS OFF CACHE BOOL "" FORCE)

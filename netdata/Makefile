@@ -3,8 +3,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=netdata
-PKG_VERSION:=2.12.2
-PKG_RELEASE:=2
+PKG_VERSION:=2.13.1
+PKG_RELEASE:=1
 
 PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>, Daniel Engberg <daniel.engberg.lists@pyret.net>
 PKG_LICENSE:=GPL-3.0-or-later
@@ -13,14 +13,14 @@ PKG_CPE_ID:=cpe:/a:netdata:netdata
 
 PKG_SOURCE:=$(PKG_NAME)-v$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/netdata/netdata/releases/download/v$(PKG_VERSION)
-PKG_HASH:=87f2074aa99b53f2e0ad211a44e5a869a1b7175459e5edba831bb570e94c0acd
+PKG_HASH:=324f459aca8e9d7112c13c17aa8621d7b8f68d68016cf2840c13d3468859d869
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-v$(PKG_VERSION)
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16 gc-sections
 PKG_BUILD_DEPENDS:=protobuf/host
 
-NETDATA_PLUGIN_PACKAGES:=apps debugfs perf slabinfo python charts network-viewer local-listeners cgroup-network nfacct cups go scripts statsd otel netflow systemd-journal ebpf
+NETDATA_PLUGIN_PACKAGES:=apps debugfs perf slabinfo python charts network-viewer local-listeners cgroup-network nfacct cups ipmi go scripts statsd otel netflow systemd-journal ebpf
 PKG_CONFIG_DEPENDS:=$(foreach plugin,$(NETDATA_PLUGIN_PACKAGES),CONFIG_PACKAGE_netdata-plugin-$(plugin))
 PKG_CONFIG_DEPENDS+=CONFIG_NETDATA_DBENGINE CONFIG_NETDATA_LIBUNWIND CONFIG_NETDATA_ML CONFIG_NETDATA_PROMETHEUS_REMOTE_WRITE CONFIG_NETDATA_WEBRTC CONFIG_NETDATA_CGROUP_LOOKUP CONFIG_NETDATA_ND_MCP
 PKG_CONFIG_DEPENDS+=CONFIG_NETDATA_EXTERNAL_TOOLCHAINS
