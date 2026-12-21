@@ -41,6 +41,8 @@ endef
 NETDATA_COMPONENTS:=netdata
 NETDATA_PACKAGES:=netdata netdata-dashboard-v3 netdata-plugin-logread
 
+NETDATA_CORE_RUST:=$(wildcard $(INCLUDE_DIR)/rust-values.mk)
+
 include ./packages/sources.mk
 include ./packages/core.mk
 include ./packages/dashboard.mk

@@ -10,7 +10,7 @@ PKG_MAINTAINER:=timsaya
 include $(INCLUDE_DIR)/package.mk
 
 # 使用OpenWrt的Rust映射机制
-include $(INCLUDE_DIR)/rust-values.mk
+include $(or $(wildcard $(INCLUDE_DIR)/rust-values.mk),$(TOPDIR)/feeds/packages/lang/rust/rust-values.mk)
 
 # 二进制文件的文件名和URL
 RUST_BANDIX_PLUS_VERSION:=0.1.3

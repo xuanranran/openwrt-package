@@ -23,7 +23,15 @@ PKG_BUILD_PARALLEL:=1
 
 PKG_BUILD_FLAGS+=lto
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/rust-package.mk
+ifneq ($(wildcard $(INCLUDE_DIR)/rust-package.mk),)
+  RUST_MK_DIR:=$(INCLUDE_DIR)
+else
+  RUST_MK_DIR:=$(TOPDIR)/feeds/packages/lang/rust
+  PKG_BUILD_DEPENDS+=$(if $(filter smartdns,$(PKG_NAME)),PACKAGE_smartdns-ui:)rust/host
+  RUST_PKG_DEPENDS=$(RUST_ARCH_DEPENDS)
+  CARGO?=cargo
+endif
+include $(RUST_MK_DIR)/rust-package.mk
 
 # Quickfile GCC LTO
 TARGET_CFLAGS := $(filter-out -fno-fat-lto-objects,$(TARGET_CFLAGS)) -ffat-lto-objects
