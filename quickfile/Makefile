@@ -19,24 +19,24 @@ PKG_MAINTAINER:=sbwml <admin@cooluc.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=rust/host
 PKG_BUILD_PARALLEL:=1
 
 PKG_BUILD_FLAGS+=lto
 include $(INCLUDE_DIR)/package.mk
-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
+include $(INCLUDE_DIR)/rust-package.mk
 
 # Quickfile GCC LTO
 TARGET_CFLAGS := $(filter-out -fno-fat-lto-objects,$(TARGET_CFLAGS)) -ffat-lto-objects
 CARGO_PKG_VARS += TARGET_AR="$(TARGET_AR)"
 CARGO_RUSTFLAGS += -Clink-arg=-flto=auto -Clink-arg=-fuse-linker-plugin
+CARGO_PKG_ARGS := $(filter-out --offline,$(CARGO_PKG_ARGS))
 
 define Package/quickfile
 	SECTION:=net
 	CATEGORY:=Network
 	SUBMENU:=Web Servers/Proxies
 	TITLE:=Quick File Manager
-	DEPENDS:=$(RUST_ARCH_DEPENDS) +liblzma
+	DEPENDS:=$(RUST_PKG_DEPENDS) +liblzma
 	URL:=https://git.cooluc.com/sbwml/quickfile
 endef
 
