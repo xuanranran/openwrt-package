@@ -5,9 +5,9 @@ config NETDATA_EXTERNAL_TOOLCHAINS
     bool "Use preinstalled Go and Rust host toolchains"
     default n
     help
-      For SDK CI builds, use NETDATA_GO_ROOT, NETDATA_RUSTC and NETDATA_CARGO
-      from the build environment. The Rust toolchain must include the target
-      standard library. Normal OpenWrt builds use the feeds toolchains.
+      SDK builds use NETDATA_GO_ROOT, NETDATA_RUSTC, NETDATA_CARGO and
+      NETDATA_RUST_TARGET from the environment. The external Rust toolchain
+      must include the target standard library.
 
 config NETDATA_FEED_TOOLCHAINS
     bool
