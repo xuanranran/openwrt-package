@@ -4,13 +4,18 @@ NETDATA_GO_PLUGINS:=go scripts statsd ipmi ebpf netflow
 NETDATA_GO_SELECTED:=$(strip $(foreach p,$(NETDATA_GO_PLUGINS),$(CONFIG_PACKAGE_netdata-plugin-$(p))))
 NETDATA_RUST_SELECTED:=$(strip $(foreach p,otel netflow systemd-journal,$(CONFIG_PACKAGE_netdata-plugin-$(p))))
 
+# Official feeds use versioned Go packages; sbwml's feed uses golang/go-cross.
+NETDATA_VERSIONED_GO:=$(wildcard $(TOPDIR)/feeds/packages/lang/golang/golang1.27/Makefile)
+NETDATA_GO_PACKAGE:=$(if $(NETDATA_VERSIONED_GO),golang1.27,golang)
+NETDATA_FEED_GO_ROOT:=$(STAGING_DIR_HOSTPKG)/lib/$(if $(NETDATA_VERSIONED_GO),go-1.27,go-cross)
+
 # DUMP scans do not load .config; keep conditional dependencies discoverable.
-PKG_BUILD_DEPENDS+=$(foreach p,$(NETDATA_GO_PLUGINS),PACKAGE_netdata-plugin-$(p)&&NETDATA_FEED_TOOLCHAINS:golang1.27/host)
+PKG_BUILD_DEPENDS+=$(foreach p,$(NETDATA_GO_PLUGINS),PACKAGE_netdata-plugin-$(p)&&NETDATA_FEED_TOOLCHAINS:$(NETDATA_GO_PACKAGE)/host)
 PKG_BUILD_DEPENDS+=$(foreach p,otel netflow systemd-journal,PACKAGE_netdata-plugin-$(p)&&NETDATA_FEED_TOOLCHAINS:$(if $(NETDATA_CORE_RUST),libstd-rust,rust/host))
 
 ifneq ($(NETDATA_GO_SELECTED),)
 include $(TOPDIR)/feeds/packages/lang/golang/golang-values.mk
-NETDATA_GO_ROOT:=$(if $(CONFIG_NETDATA_EXTERNAL_TOOLCHAINS),$(NETDATA_GO_ROOT),$(STAGING_DIR_HOSTPKG)/lib/go-1.27)
+NETDATA_GO_ROOT:=$(if $(CONFIG_NETDATA_EXTERNAL_TOOLCHAINS),$(NETDATA_GO_ROOT),$(NETDATA_FEED_GO_ROOT))
 export GOROOT:=$(NETDATA_GO_ROOT)
 export GOOS:=linux
 export GOARCH:=$(GO_ARCH)
