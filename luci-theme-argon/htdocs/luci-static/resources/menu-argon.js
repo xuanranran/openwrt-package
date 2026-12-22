@@ -201,6 +201,7 @@ return baseclass.extend({
 	 */
 	__init__: function () {
 		this.bindSidebarToggle();
+		this.fitSidebarHostname();
 		ui.menu.load().then(L.bind(this.render, this));
 	},
 
@@ -208,6 +209,23 @@ return baseclass.extend({
 	 * Main render function for the menu system
 	 * @param {Object} tree - Menu tree structure from LuCI
 	 */
+	fitSidebarHostname: function () {
+		const brand = document.querySelector('.sidenav-header .brand');
+		if (!brand || !document.fonts)
+			return;
+
+		document.fonts.ready.then(() => {
+			const style = window.getComputedStyle(brand);
+			const context = document.createElement('canvas').getContext('2d');
+			if (!context)
+				return;
+			context.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+			const width = context.measureText(brand.textContent).width;
+			if (width > 0)
+				brand.style.setProperty('--hostname-ems', width / parseFloat(style.fontSize));
+		});
+	},
+
 	render: function (tree) {
 		var node = tree;
 		var url = '';

@@ -295,3 +295,9 @@ msgstr "默认两种模式共用透明度和模糊程度，也可以单独设置
 
 msgid "Follow light mode"
 msgstr "跟随亮色模式"
+
+msgid "Corner radius"
+msgstr "圆角比例"
+
+msgid "Square corners"
+msgstr "直角"

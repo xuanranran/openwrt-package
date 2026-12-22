@@ -276,3 +276,9 @@ msgstr ""
 
 msgid "Follow light mode"
 msgstr ""
+
+msgid "Corner radius"
+msgstr ""
+
+msgid "Square corners"
+msgstr ""

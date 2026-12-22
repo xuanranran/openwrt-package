@@ -658,6 +658,8 @@ function navigate(pathname, push, entryId = null) {
 			}
 			_curPath = pathname;
 			document.body.dataset.page = rsegs.join('-');
+			// Do not carry an unsaved Argon settings preview to another view.
+			document.documentElement.style.removeProperty('--radius-scale');
 			commitStage(stage, contentHost, rsegs);
 			committed = true;
 			document.title = title;

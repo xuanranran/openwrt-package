@@ -165,6 +165,23 @@ return view.extend({
 		o.default = '600';
 		o.rmempty = false;
 
+		o = s.option(form.ListValue, 'radius_scale', _('Corner radius'));
+		o.value('0', '0% (' + _('Square corners') + ')');
+		o.value('0.5', '50%');
+		o.value('1', '100% (' + _('Default') + ')');
+		o.value('1.5', '150%');
+		o.value('2', '200%');
+		o.default = '1';
+		o.rmempty = false;
+		o.cfgvalue = function(section_id) {
+			var value = uci.get('argon', section_id, 'radius_scale');
+			return this.keylist.includes(value) ? value : this.default;
+		};
+		o.onchange = function(ev, section_id, value) {
+			if (this.keylist.includes(value))
+				document.documentElement.style.setProperty('--radius-scale', value);
+		};
+
 		o = s.option(ColorValue, 'primary', _('[Light mode] Primary Color'), _('A HEX color (default: #5e72e4).'))
 		o.default = '#5e72e4';
 		o.rmempty = false;

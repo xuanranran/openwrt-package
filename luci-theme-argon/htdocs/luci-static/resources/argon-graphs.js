@@ -19,6 +19,9 @@ return baseclass.extend({
 				return;
 			}
 			var pending = [];
+			var connections = /^admin-status-realtime(?:-connections)?$/.test(document.body.dataset.page || '')
+				? view.querySelector('#view .cbi-section-node > #connections') : null;
+			var connectionHeight = connections && connections.getBoundingClientRect().height;
 			view.querySelectorAll('#view svg').forEach(function(svg) {
 				if (graphs.has(svg) || svg.hasAttribute('viewBox'))
 					return;
@@ -64,6 +67,9 @@ return baseclass.extend({
 
 			// Apply every provisional transform before measuring any label. Alternating
 			// a style write and a bounds read forces layout once per chart label.
+			if (connections && connectionHeight > 0)
+				connections.parentElement.style.minHeight = connectionHeight + 'px';
+
 			labels.forEach(function(label) {
 				label.text.style.transformOrigin = '0 0';
 				label.text.style.transform = 'translateX(' + label.offset + 'px) scaleX(' + label.inverse + ')';
