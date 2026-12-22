@@ -1,0 +1,112 @@
+/* Keep the search input flexible when the anomaly label is wider than "AR". */
+[data-testid="sidebar-subsidebar-slot"] div:has(> label [data-testid="tree-search"]) {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+[data-testid="tree-search"] { min-width: 0; width: 100%; }
+[data-testid="sidebar-subsidebar-slot"] [data-testid="tooltip-box"]:has(> button[aria-pressed]) {
+    flex: none;
+}
+[data-testid="sidebar-subsidebar-slot"] [data-testid="tooltip-box"] > button[aria-pressed] {
+    white-space: nowrap;
+    min-width: 76px;
+}
+
+/* Only reflow the stock system summary. The virtual list measures its own rows. */
+[data-testid="dashboard-list"] [data-index]:has(> div > [data-chartid="System-0_compute-heads"]) {
+    container: summary / inline-size;
+}
+@container summary (min-width: 245px) {
+    [data-chartid="System-0_compute-heads"]:has(> div:nth-child(9):last-child):has([data-chartid$="_system_load_11"]) {
+        display: grid !important;
+        height: auto !important;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 8px;
+        --tile-height: 164px;
+        --span: 6;
+        --gauge: 6;
+        --load: 12;
+        --rank: 12;
+
+        & > div {
+            position: relative !important;
+            inset: auto !important;
+            width: auto !important;
+            height: var(--tile-height) !important;
+            grid-column: span var(--span);
+            transition: none !important;
+        }
+        & > div:has([data-chartid$="_system_cpu_2"], [data-chartid$="_system_ram_3"]) {
+            order: -2;
+            grid-column: span var(--gauge);
+        }
+        & > div:has([data-chartid$="_system_load_11"]) {
+            order: -1;
+            grid-column: span var(--load);
+        }
+        & > div:has([data-chartid$="_system_cpu_8"], [data-chartid$="_system_ram_9"]) {
+            order: 1;
+            grid-column: span var(--rank);
+            height: auto !important;
+            min-height: 80px;
+            max-height: 216px;
+        }
+        & [data-testid="modernTile"] {
+            height: 100% !important;
+            min-height: 0 !important;
+            border-radius: 8px;
+        }
+        & [data-testid="modernEasyPie"] {
+            height: 100% !important;
+            max-width: 100%;
+        }
+        & [data-testid="modern-bars"] { overflow-y: auto; }
+        & [data-testid="modernTile-title"] { white-space: nowrap; }
+        & [data-testid="modernTile-drag"], & > div > button[aria-roledescription="draggable"] {
+            display: none !important;
+        }
+    }
+}
+@container summary (min-width: 680px) {
+    [data-chartid="System-0_compute-heads"]:has(> div:nth-child(9):last-child):has([data-chartid$="_system_load_11"]) {
+        --span: 3;
+        --gauge: 4;
+        --load: 4;
+        --rank: 6;
+    }
+}
+@container summary (min-width: 1190px) {
+    [data-chartid="System-0_compute-heads"]:has(> div:nth-child(9):last-child):has([data-chartid$="_system_load_11"]) {
+        grid-template-columns: repeat(16, minmax(0, 1fr));
+        --span: 2;
+        --gauge: 3;
+        --load: 2;
+        --rank: 8;
+        --tile-height: 180px;
+    }
+}
+
+[data-testid="sectionCommand-trail"] [data-morph="empty"] {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (max-width: 700px) {
+    [data-testid="sidebar-panels"] {
+        width: 48px;
+        min-width: 48px;
+        position: relative;
+        z-index: 4;
+    }
+    [data-testid="sidebar-panels"]:not(:hover):not(:focus-within) {
+        overflow: hidden;
+        & [data-testid="sidebar-shell"] span { visibility: hidden; }
+        & [data-testid="sidebar-menu"] [role="tree"] > [role="button"] {
+            height: 8px;
+            min-height: 8px;
+            border-bottom: 1px solid #80808038;
+        }
+    }
+    [data-testid="sidebar-logo-toggle"] { opacity: 1; }
+    [data-testid="sectionCommand-trail"] [data-morph="slash"] { display: none; }
+}
