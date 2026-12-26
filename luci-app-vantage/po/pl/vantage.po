@@ -653,6 +653,10 @@ msgstr "Punkty dostępowe"
 msgid "Active"
 msgstr "Aktywne"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
+msgid "Active connections"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Add"
 msgstr ""
@@ -732,6 +736,7 @@ msgstr "B/s"
 msgid "BSSID"
 msgstr "BSSID"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Back to the client"
 msgstr ""
@@ -848,6 +853,7 @@ msgid "Clear filter"
 msgstr "Wyczyść filtr"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Client list incomplete"
@@ -913,6 +919,10 @@ msgstr "Kopiuj"
 msgid "Core %d: %s"
 msgstr "Rdzeń %d: %s"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Could not load the walk test."
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/firewall.js
 msgid "Could not read the firewall configuration"
 msgstr "Nie udało się odczytać konfiguracji zapory sieciowej"
@@ -965,6 +975,7 @@ msgid "DHCP hostname"
 msgstr "Nazwa hosta DHCP"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/names.js
 msgid "DNS"
 msgstr "DNS"
@@ -1361,6 +1372,7 @@ msgid "IP addresses"
 msgstr "Adresy IP"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv4"
 msgstr "IPv4"
 
@@ -1369,10 +1381,12 @@ msgid "IPv4 weight %d"
 msgstr "Waga IPv4: %d"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv6"
 msgstr "IPv6"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv6 prefix"
 msgstr "Prefiks IPv6"
 
@@ -1593,6 +1607,10 @@ msgstr "Średnie obciążenie z 1, 5 i 15 minut"
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Load avg %s"
 msgstr "Śr. obciążenie %s"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Loading…"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Local time"
@@ -2304,6 +2322,10 @@ msgstr "Lodówka"
 msgid "Refused this device's key"
 msgstr "Odrzucono klucz tego urządzenia"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Reload page"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Remove filter: %s"
 msgstr "Usuń filtr: %s"
@@ -2334,7 +2356,7 @@ msgctxt "vantage"
 msgid "Resume"
 msgstr ""
 
-#: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Resume walk test"
 msgstr ""
 
@@ -2498,6 +2520,7 @@ msgstr "Inteligentne gniazdko"
 msgid "Solar panel"
 msgstr "Panel fotowoltaiczny"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Some devices may be missing"
@@ -3113,7 +3136,7 @@ msgstr ""
 msgid "Waiting for its first report"
 msgstr "Oczekiwanie na pierwszy raport"
 
-#: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Walk test"
 msgstr ""
 
@@ -3175,6 +3198,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Wi-Fi walk test"
 msgstr ""

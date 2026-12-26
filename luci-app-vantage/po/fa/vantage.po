@@ -632,6 +632,10 @@ msgstr "نقاط دسترسی"
 msgid "Active"
 msgstr "فعال"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
+msgid "Active connections"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Add"
 msgstr ""
@@ -711,6 +715,7 @@ msgstr "B/s"
 msgid "BSSID"
 msgstr "BSSID"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Back to the client"
 msgstr ""
@@ -826,6 +831,7 @@ msgid "Clear filter"
 msgstr "پاک کردن صافی"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Client list incomplete"
@@ -891,6 +897,10 @@ msgstr "رونوشت"
 msgid "Core %d: %s"
 msgstr "هسته‌ی %d: %s"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Could not load the walk test."
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/firewall.js
 msgid "Could not read the firewall configuration"
 msgstr "خواندن پیکربندی دیوار آتش ممکن نشد"
@@ -943,6 +953,7 @@ msgid "DHCP hostname"
 msgstr "نام میزبان DHCP"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/names.js
 msgid "DNS"
 msgstr "DNS"
@@ -1339,6 +1350,7 @@ msgid "IP addresses"
 msgstr "نشانی‌های IP"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv4"
 msgstr "IPv4"
 
@@ -1347,10 +1359,12 @@ msgid "IPv4 weight %d"
 msgstr "وزن IPv4 برابر %d"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv6"
 msgstr "IPv6"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv6 prefix"
 msgstr "پیشوند IPv6"
 
@@ -1569,6 +1583,10 @@ msgstr "میانگین بار در 1، 5 و 15 دقیقه"
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Load avg %s"
 msgstr "میانگین بار %s"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Loading…"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Local time"
@@ -2279,6 +2297,10 @@ msgstr "یخچال"
 msgid "Refused this device's key"
 msgstr "کلید این دستگاه را رد کرد"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Reload page"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Remove filter: %s"
 msgstr "برداشتن صافی: %s"
@@ -2309,7 +2331,7 @@ msgctxt "vantage"
 msgid "Resume"
 msgstr ""
 
-#: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Resume walk test"
 msgstr ""
 
@@ -2473,6 +2495,7 @@ msgstr "پریز هوشمند"
 msgid "Solar panel"
 msgstr "پنل خورشیدی"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Some devices may be missing"
@@ -3087,7 +3110,7 @@ msgstr ""
 msgid "Waiting for its first report"
 msgstr "در انتظار نخستین گزارشش"
 
-#: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Walk test"
 msgstr ""
 
@@ -3148,6 +3171,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Wi-Fi walk test"
 msgstr ""

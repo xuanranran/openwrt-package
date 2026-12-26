@@ -611,6 +611,10 @@ msgstr "接入点"
 msgid "Active"
 msgstr "活跃"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
+msgid "Active connections"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Add"
 msgstr ""
@@ -690,6 +694,7 @@ msgstr "B/s"
 msgid "BSSID"
 msgstr "BSSID"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Back to the client"
 msgstr ""
@@ -804,6 +809,7 @@ msgid "Clear filter"
 msgstr "清除筛选"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Client list incomplete"
@@ -869,6 +875,10 @@ msgstr "复制"
 msgid "Core %d: %s"
 msgstr "核心 %d：%s"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Could not load the walk test."
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/firewall.js
 msgid "Could not read the firewall configuration"
 msgstr "无法读取防火墙配置"
@@ -921,6 +931,7 @@ msgid "DHCP hostname"
 msgstr "DHCP 主机名"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/names.js
 msgid "DNS"
 msgstr "DNS"
@@ -1317,6 +1328,7 @@ msgid "IP addresses"
 msgstr "IP 地址"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv4"
 msgstr "IPv4"
 
@@ -1325,10 +1337,12 @@ msgid "IPv4 weight %d"
 msgstr "IPv4 权重 %d"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv6"
 msgstr "IPv6"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "IPv6 prefix"
 msgstr "IPv6 前缀"
 
@@ -1545,6 +1559,10 @@ msgstr "1、5、15 分钟平均负载"
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Load avg %s"
 msgstr "平均负载 %s"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Loading…"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Local time"
@@ -2254,6 +2272,10 @@ msgstr "冰箱"
 msgid "Refused this device's key"
 msgstr "拒绝了此设备的密钥"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Reload page"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Remove filter: %s"
 msgstr "移除筛选：%s"
@@ -2284,7 +2306,7 @@ msgctxt "vantage"
 msgid "Resume"
 msgstr ""
 
-#: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Resume walk test"
 msgstr ""
 
@@ -2448,6 +2470,7 @@ msgstr "智能插座"
 msgid "Solar panel"
 msgstr "太阳能板"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Some devices may be missing"
@@ -3061,7 +3084,7 @@ msgstr ""
 msgid "Waiting for its first report"
 msgstr "正在等待首次报告"
 
-#: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Walk test"
 msgstr ""
 
@@ -3121,6 +3144,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/walk.js
 msgid "Wi-Fi walk test"
 msgstr ""
