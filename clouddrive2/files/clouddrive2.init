@@ -7,6 +7,7 @@ USE_PROCD=1
 SERVICE=clouddrive2
 PROGDIR=/usr/share/clouddrive2/clouddrive
 CLOUDDRIVE_HOME=/etc/CloudDrive2
+UPDATE_CACHE=/tmp/clouddrive2/updates
 LEGACY_CLOUDDRIVE_HOMES="/etc/Waytech/CloudDrive2 /Waytech/CloudDrive2"
 DEFAULT_HTTP_PORT=19798
 
@@ -39,6 +40,54 @@ migrate_config() {
     done
 
     mkdir -p "$CLOUDDRIVE_HOME"
+}
+
+prepare_update_cache() {
+    local updates="$CLOUDDRIVE_HOME/updates" dir archive target
+
+    # /tmp is shared. Only reuse private directories owned by root.
+    for dir in "${UPDATE_CACHE%/*}" "$UPDATE_CACHE"; do
+        if ! mkdir -m 700 "$dir" 2>/dev/null; then
+            [ ! -L "$dir" ] && [ -d "$dir" ] &&
+                ls -nd "$dir" | awk '$1 == "drwx------" && $3 == 0 { ok = 1 } END { exit !ok }' ||
+                return 1
+        fi
+    done
+
+    # sysupgrade may restore the symlink before tmpfs has been populated.
+    if [ -L "$updates" ]; then
+        if [ "$(readlink "$updates")" != "$UPDATE_CACHE" ]; then
+            logger -p daemon.warn -t "$SERVICE" "keeping custom update link $updates"
+        fi
+        return 0
+    fi
+
+    if [ -d "$updates" ]; then
+        # Do not disturb a custom mount or a directory with unrelated files.
+        if grep -Fq " $updates " /proc/mounts; then
+            return 0
+        fi
+        for archive in "$updates"/* "$updates"/.[!.]* "$updates"/..?*; do
+            [ -e "$archive" ] || [ -L "$archive" ] || continue
+            case "${archive##*/}" in
+                clouddrive2-update-Linux-*.zip)
+                    [ -f "$archive" ] && [ ! -L "$archive" ] || return 1 ;;
+                *)
+                    logger -p daemon.warn -t "$SERVICE" "keeping non-cache files in $updates; skipping migration"
+                    return 0 ;;
+            esac
+            target="$UPDATE_CACHE/${archive##*/}"
+            [ ! -e "$target" ] && [ ! -L "$target" ] || return 1
+        done
+        # Preserve pending OTA downloads for this boot. Never overwrite files.
+        for archive in "$updates"/clouddrive2-update-Linux-*.zip; do
+            [ -f "$archive" ] && [ ! -L "$archive" ] || continue
+            target="$UPDATE_CACHE/${archive##*/}"
+            mv "$archive" "$target" || return 1
+        done
+        rmdir "$updates" || return 1
+    fi
+    ln -s "$UPDATE_CACHE" "$updates"
 }
 
 get_http_port() {
@@ -83,6 +132,10 @@ start_service() {
     [ "$enabled" = "1" ] || return
 
     migrate_config || return 1
+    prepare_update_cache || {
+        logger -p daemon.err -t "$SERVICE" "cannot prepare $UPDATE_CACHE; check $CLOUDDRIVE_HOME/updates"
+        return 1
+    }
 
     http_port=$(get_http_port)
     if port_in_use "$http_port" && ! service_running; then
