@@ -4,6 +4,8 @@
 
 const TAB_STRIP = '#tabmenu > ul.tabs, ul.cbi-tabmenu';
 const OVERVIEW = 'admin-status-overview';
+const SSH_KEYS = 'admin-system-admin-sshkeys';
+const KEY_ITEM = '.cbi-dynlist > .item[data-key]';
 const LEASE_TABLE = 'table#status_leases, table#status_leases6';
 const RULE_SUMMARY = ':is(#cbi-firewall-rule, #cbi-firewall-nat, #cbi-firewall-redirect) .cbi-section-table-row > .td[data-name="_match"] small:has(> span:first-child + br + span + br + span)';
 const FIREWALL_HANDLE = ':is(#cbi-firewall-zone, #cbi-firewall-rule, #cbi-firewall-nat, #cbi-firewall-redirect) .cbi-section-actions .drag-handle';
@@ -31,6 +33,53 @@ function fitTabs(strip, narrow) {
 		strip.scrollLeft += Math.floor(tab.left - left);
 	else if (tab.right > right)
 		strip.scrollLeft += Math.ceil(Math.min(tab.right - right, tab.left - left));
+}
+
+function enhanceKeys(view) {
+	view.querySelectorAll(KEY_ITEM).forEach(item => {
+		if (item.classList.contains('argon-key-item'))
+			return;
+		const name = item.querySelector(':scope > strong');
+		const info = item.querySelector(':scope > small');
+		if (!name || !info)
+			return;
+
+		// The final code after a break is abbreviated key material, not a fingerprint.
+		const preview = info.lastElementChild;
+		if (preview?.tagName === 'CODE' && preview.previousSibling?.nodeName === 'BR') {
+			preview.previousSibling.remove();
+			preview.remove();
+		}
+
+		const remove = document.createElement('button');
+		remove.type = 'button';
+		remove.className = 'cbi-button cbi-button-remove argon-key-delete';
+		remove.textContent = _('Delete');
+		remove.setAttribute('aria-label', _('Delete key') + ': ' + name.textContent);
+		remove.disabled = !L.hasViewPermission();
+		const details = document.createElement('details');
+		const summary = document.createElement('summary');
+		const key = document.createElement('pre');
+		details.className = 'argon-key-details';
+		summary.textContent = _('Public key');
+		key.textContent = item.dataset.key;
+		details.append(summary, key);
+
+		// LuCI's row handler reads ev.target.dataset.key. Only forward an explicit
+		// delete, on the original row, so selection and disclosure are harmless.
+		let deleting = false;
+		item.addEventListener('click', ev => {
+			if (deleting && ev.target === item)
+				return;
+			ev.stopImmediatePropagation();
+			if (ev.target === remove && !remove.disabled && L.hasViewPermission()) {
+				deleting = true;
+				try { item.click(); } finally { deleting = false; }
+			}
+		}, true);
+		item.append(remove, details);
+		item.classList.add('argon-key-item');
+	});
 }
 
 function labelLeases(view) {
@@ -187,13 +236,19 @@ return baseclass.extend({
 		const narrow = matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
 		supportFirewallTouchSort(root, narrow);
 		const strips = new Map(), pending = new Set();
-		let frame = 0, leases = true, rules = true;
+		let frame = 0, leases = true, rules = true, keys = true;
 
 		function schedule() {
 			if (frame)
 				return;
 			frame = requestAnimationFrame(function() {
 				frame = 0;
+				if (keys && document.body.dataset.page === SSH_KEYS) {
+					const view = root.querySelector('#view');
+					if (view && !view.closest('.argon-staging'))
+						enhanceKeys(view);
+				}
+				keys = false;
 				if (leases && document.body.dataset.page === OVERVIEW)
 					labelLeases(root.querySelector('#view'));
 				if (rules)
@@ -262,6 +317,8 @@ return baseclass.extend({
 				record.addedNodes.forEach(function(node) {
 					if (node.nodeType !== 1)
 						return;
+					if (!keys && document.body.dataset.page === SSH_KEYS && (node.matches(KEY_ITEM) || node.querySelector(KEY_ITEM)))
+						keys = true;
 					if (node.matches(TAB_STRIP))
 						watch(node);
 					node.querySelectorAll(TAB_STRIP).forEach(watch);
@@ -284,7 +341,7 @@ return baseclass.extend({
 					pending.delete(strip);
 				});
 			}
-			if (leases || rules)
+			if (leases || rules || keys)
 				schedule();
 		}).observe(root, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
 		schedule();

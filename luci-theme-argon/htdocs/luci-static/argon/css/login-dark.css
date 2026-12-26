@@ -1,0 +1,121 @@
+/**
+ *  Argon is a clean HTML5 theme for LuCI. It is based on luci-theme-material and Argon Template
+ *
+ *  luci-theme-argon
+ *      Copyright 2020 Jerryk <jerrykuku@gmail.com>
+ *
+ *  Have a bug? Please create an issue here on GitHub!
+ *      https://github.com/jerrykuku/luci-theme-argon/issues
+ *
+ *  luci-theme-bootstrap:
+ *      Copyright 2008 Steven Barth <steven@midlink.org>
+ *      Copyright 2008 Jo-Philipp Wich <jow@openwrt.org>
+ *      Copyright 2012 David Menting <david@nut-bolt.nl>
+ *
+ *  MUI:
+ *      https://github.com/muicss/mui
+ *
+ *  luci-theme-material:
+ *      https://github.com/LuttyYang/luci-theme-material/
+ *
+ *  Agron Theme
+ *	    https://demos.creative-tim.com/argon-dashboard/index.html
+ *
+ *  Login background
+ *      https://unsplash.com/
+ *
+ *  Licensed to the public under the Apache License 2.0
+ */
+
+html,
+body {
+  background: #000000;
+  color: #cccccc;
+}
+
+:root {
+  color-scheme: dark;
+  --argon-control-text: #e0e0e0;
+  --argon-disabled-bg: #333;
+  --argon-disabled-text: #b8b8b8;
+  --argon-disabled-border: #777;
+  --argon-placeholder: #adb5bd;
+}
+
+.skip-link,
+.login-page .background-controls > button {
+  color: #ccc;
+  background: rgba(36, 36, 36, .9);
+  border-color: #444;
+}
+
+.skip-link:focus,
+.login-page .background-controls > button:focus-visible {
+  outline-color: var(--dark-primary);
+}
+
+a:link, a:visited, a:active { color: var(--dark-primary); }
+input:-webkit-autofill { background-color: #3c3c3c !important; }
+
+.login-page .login-container .login-form {
+  background-color: #000000;
+}
+
+.login-page .login-container .login-form .brand {
+  color: #adb5bd;
+}
+
+.login-page .login-container .login-form .brand .brand-text {
+  font-family: var(--argon-brand-font);
+  color: inherit;
+}
+
+.login-page .login-container .login-form .form-login .input-group::before {
+  color: #adb5bd;
+}
+
+.login-page .login-container .login-form .form-login .input-group input {
+  background-color: transparent !important;
+  color: #adb5bd;
+  border-bottom: #adb5bd 1px solid !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none;
+}
+
+.login-page .login-container .login-form .form-login .cbi-button-apply {
+  background-color: #483d8b !important;
+  background-color: var(--dark-primary) !important;
+}
+
+.login-page .login-container .login-form .form-login .cbi-button-apply:hover,
+.login-page .login-container .login-form .form-login .cbi-button-apply:focus {
+  opacity: 0.9;
+}
+
+@supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) {
+  .login-page .login-container .login-form {
+    -webkit-backdrop-filter: blur(var(--blur-radius-dark));
+    backdrop-filter: blur(var(--blur-radius-dark));
+    background-color: rgba(0, 0, 0, var(--blur-opacity-dark));
+  }
+}
+
+/* Legacy layouts keep their existing glass until the new choice is saved. */
+html[data-argon-glass-configured="true"] .login-page[data-login-style="classic"] .login-container .login-form {
+  background-color: rgba(0, 0, 0, var(--blur-opacity-dark, .5));
+  -webkit-backdrop-filter: blur(var(--blur-radius-dark, 10px));
+  backdrop-filter: blur(var(--blur-radius-dark, 10px));
+}
+
+.login-page[data-login-style="centered"] .login-container {
+  background-color: rgba(0, 0, 0, var(--blur-opacity-dark, .5));
+  -webkit-backdrop-filter: blur(var(--blur-radius-dark, 10px));
+  backdrop-filter: blur(var(--blur-radius-dark, 10px));
+}
+
+.login-page[data-login-style="centered"] .login-container footer {
+  color: #adb5bd;
+}

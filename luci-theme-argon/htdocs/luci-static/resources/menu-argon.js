@@ -202,6 +202,7 @@ return baseclass.extend({
 	__init__: function () {
 		this.bindSidebarToggle();
 		this.fitSidebarHostname();
+		document.addEventListener('click', L.bind(this.handleLogScroll, this), true);
 		ui.menu.load().then(L.bind(this.render, this));
 	},
 
@@ -244,9 +245,6 @@ return baseclass.extend({
 			}
 		}
 
-		this.bindSidebarToggle();
-
-		document.addEventListener('click', L.bind(this.handleLogScroll, this), true);
 
 		// Initialize circular progress bars
 		this.initCircularProgressBars();
@@ -254,27 +252,78 @@ return baseclass.extend({
 	},
 
 	bindSidebarToggle: function () {
-		// Synchronous controls must not acquire createHandlerFn's busy state.
-		var sidebarToggle = document.querySelector('.showSide');
-		var darkMask = document.querySelector('.darkMask');
-		
-		if (sidebarToggle && !sidebarToggle.dataset.hasToggleListener) {
-			sidebarToggle.dataset.hasToggleListener = 'true';
-			sidebarToggle.addEventListener('click', L.bind(this.handleSidebarToggle, this));
+		const trigger = document.querySelector('.showSide');
+		const sidebar = document.getElementById('mainmenu');
+		const close = sidebar?.querySelector('.sidebar-close');
+		const mask = document.querySelector('.darkMask');
+		const pane = document.querySelector('.main-right');
+		if (!trigger || !close || !mask || !pane)
+			return;
+
+		const mobile = matchMedia('(max-width: 768px)');
+		let open = false;
+		let background = [];
+
+		function setOpen(show) {
+			open = show && mobile.matches;
+			for (const node of [trigger, sidebar, mask, pane])
+				node.classList.toggle('active', open);
+			trigger.setAttribute('aria-expanded', String(open));
+			sidebar.inert = mobile.matches && !open;
+			sidebar.setAttribute('role', open ? 'dialog' : 'navigation');
+			if (open) {
+				sidebar.setAttribute('aria-modal', 'true');
+				close.focus({ preventScroll: true });
+				// The mask lives inside .main-right and must remain clickable.
+				background = Array.from(document.querySelectorAll('.skip-link, .main-right > header, #maincontent'))
+					.filter(node => !node.inert);
+				background.forEach(node => { node.inert = true; });
+			} else {
+				sidebar.removeAttribute('aria-modal');
+				background.forEach(node => { node.inert = false; });
+				background = [];
+			}
 		}
-		if (darkMask && !darkMask.dataset.hasToggleListener) {
-			darkMask.dataset.hasToggleListener = 'true';
-			darkMask.addEventListener('click', L.bind(this.handleSidebarToggle, this));
+
+		function dismiss() {
+			setOpen(false);
+			trigger.focus({ preventScroll: true });
 		}
-		if (sidebarToggle && !sidebarToggle.dataset.hasEscapeListener) {
-			sidebarToggle.dataset.hasEscapeListener = 'true';
-			document.addEventListener('keydown', function(ev) {
-				if (ev.key === 'Escape' && sidebarToggle.isConnected && sidebarToggle.classList.contains('active')) {
-					sidebarToggle.click();
-					sidebarToggle.focus();
+
+		setOpen(false);
+		trigger.addEventListener('click', () => { if (!open) setOpen(true); });
+		close.addEventListener('click', dismiss);
+		mask.addEventListener('click', dismiss);
+		document.addEventListener('argon-view-committed', () => { if (open) setOpen(false); });
+		document.addEventListener('focusin', ev => {
+			if (open && ev.target.closest('#modal_overlay'))
+				setOpen(false);
+		});
+		document.addEventListener('keydown', ev => {
+			if (!open || document.body.classList.contains('modal-overlay-active'))
+				return;
+			if (ev.key === 'Escape') {
+				ev.preventDefault();
+				dismiss();
+			} else if (ev.key === 'Tab') {
+				const items = Array.from(sidebar.querySelectorAll('a[href], button:not(:disabled)'))
+					.filter(node => !node.closest('[inert]') && node.getClientRects().length);
+				const first = items[0], last = items[items.length - 1];
+				if (first && document.activeElement === (ev.shiftKey ? first : last)) {
+					ev.preventDefault();
+					(ev.shiftKey ? last : first).focus();
 				}
-			});
-		}
+			}
+		});
+		mobile.addEventListener('change', () => {
+			const inDrawer = sidebar.contains(document.activeElement);
+			const wasToggle = document.activeElement === trigger || document.activeElement === close;
+			setOpen(false);
+			if (mobile.matches && inDrawer)
+				trigger.focus();
+			else if (!mobile.matches && wasToggle)
+				sidebar.querySelector('.nav button, .nav a, .brand')?.focus();
+		});
 	},
 
 	/**
@@ -597,45 +646,25 @@ return baseclass.extend({
 	 * @param {Event} ev - Click event from menu item
 	 */
 	handleMenuExpand: function (ev) {
-		var target = ev.target;
-		var slide = target.parentNode;
-		var slideMenu = target.nextElementSibling;
-		var shouldCollapse = false;
-
-		// Close all currently active submenus
-		var activeMenus = document.querySelectorAll('.main .main-left .nav > li > ul.active');
-		activeMenus.forEach(function (ul) {
-			// Stop any running animations and slide up
+		const target = ev.currentTarget;
+		const submenu = target.nextElementSibling;
+		const expand = target.getAttribute('aria-expanded') !== 'true';
+		document.querySelectorAll('#mainmenu .nav > li > ul.active').forEach(ul => {
 			SlideAnimations.stop(ul);
-			// Remove active classes immediately when starting slideUp animation
 			ul.classList.remove('active');
 			ul.previousElementSibling.classList.remove('active');
+			ul.previousElementSibling.setAttribute('aria-expanded', 'false');
+			ul.inert = true;
 			SlideAnimations.slideUp(ul, 'fast');
-			
-			// Check if we're clicking on an already open menu (should collapse it)
-			if (!shouldCollapse && ul === slideMenu) {
-				shouldCollapse = true;
-			}
 		});
-
-		// Exit if there's no submenu to show
-		if (!slideMenu) {
-			return;
+		if (expand) {
+			target.classList.add('active');
+			target.setAttribute('aria-expanded', 'true');
+			submenu.classList.add('active');
+			submenu.inert = false;
+			SlideAnimations.slideDown(submenu, 'fast');
 		}
 
-		// Open the submenu if it's not already open
-		if (!shouldCollapse) {
-			// Find the slide menu within the slide element
-			var slideMenuElement = slide.querySelector(".slide-menu");
-			if (slideMenuElement) {
-				// Add active classes immediately when starting slideDown animation
-				slideMenu.classList.add('active');
-				target.classList.add('active');
-				SlideAnimations.slideDown(slideMenuElement, 'fast');
-			}
-			target.blur(); // Remove focus from the clicked element
-		}
-		
 		// Prevent default link behavior and event bubbling
 		ev.preventDefault();
 		ev.stopPropagation();
@@ -671,27 +700,23 @@ return baseclass.extend({
 			var submenu = this.renderMainMenu(child, url + '/' + child.name, currentLevel);
 			var hasChildren = submenu.children.length > 0;
 			
-			// Determine CSS classes based on state
-			var slideClass = hasChildren ? 'slide' : null;
-			var menuClass = hasChildren ? 'menu' : 'food';
-			
-			if (isActive) {
-				menuContainer.classList.add('active');
-				slideClass += " active";
-				menuClass += " active";
+			if (hasChildren) {
+				submenu.id = 'argon-submenu-' + child.name;
+				submenu.classList.toggle('active', isActive);
+				submenu.inert = !isActive;
 			}
-
-			// Create menu item with link and submenu
-			var menuItem = E('li', { 'class': slideClass }, [
-				E('a', {
-					'href': L.url(url, child.name),
-					'click': (currentLevel === 1) ? ui.createHandlerFn(this, 'handleMenuExpand') : null,
-					'class': menuClass,
-					'data-title': child.title.replace(/ /g, "_"), // More robust space replacement
+			const menuItem = E('li', { 'class': hasChildren ? 'slide' : (isActive ? 'active' : null) }, [
+				E(hasChildren ? 'button' : 'a', {
+					'type': hasChildren ? 'button' : null,
+					'href': hasChildren ? null : L.url(url, child.name),
+					'aria-expanded': hasChildren ? String(isActive) : null,
+					'aria-controls': hasChildren ? submenu.id : null,
+					'click': hasChildren ? this.handleMenuExpand.bind(this) : null,
+					'class': (hasChildren ? 'menu' : 'food') + (isActive ? ' active' : ''),
+					'data-title': child.title.replace(/ /g, "_"),
 				}, [_(child.title)]),
 				submenu
 			]);
-			
 			menuContainer.appendChild(menuItem);
 		}
 
@@ -778,40 +803,5 @@ return baseclass.extend({
 		}
 
 		return tabContainer;
-	},
-
-	/**
-	 * Handle sidebar toggle functionality
-	 * Toggles the mobile/responsive sidebar menu visibility
-	 * @param {Event} ev - Click event from sidebar toggle button or dark mask
-	 */
-	handleSidebarToggle: function (ev) {
-		var showSideButton = document.querySelector('.showSide');
-		var sidebar = document.querySelector('#mainmenu');
-		var darkMask = document.querySelector('.darkMask');
-		var scrollbarArea = document.querySelector('.main-right');
-
-		// Check if any required elements are missing
-		if (!showSideButton || !sidebar || !darkMask || !scrollbarArea) {
-			console.warn('Sidebar toggle elements not found');
-			return;
-		}
-
-		// Toggle sidebar visibility and related states
-		if (showSideButton.classList.contains('active')) {
-			// Close sidebar
-			showSideButton.classList.remove('active');
-			showSideButton.setAttribute('aria-expanded', 'false');
-			sidebar.classList.remove('active');
-			scrollbarArea.classList.remove('active');
-			darkMask.classList.remove('active');
-		} else {
-			// Open sidebar
-			showSideButton.classList.add('active');
-			showSideButton.setAttribute('aria-expanded', 'true');
-			sidebar.classList.add('active');
-			scrollbarArea.classList.add('active');
-			darkMask.classList.add('active');
-		}
 	}
 });

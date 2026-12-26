@@ -120,8 +120,13 @@
 
 	{% include("themes/" + theme + "/branding_icons") %}
 
+	{% const dark_media = mode == 'dark' ? 'all' : mode == 'light' ? 'not all' : '(prefers-color-scheme: dark)'; %}
+	{% if (auth_html || auth_plugin || auth_fields || auth_assets): %}
 	<link rel="stylesheet" href="{{ media }}/css/cascade.css?v={{ stylesheetVersion('cascade') }}">
-	<link id="argon-dark-stylesheet" rel="stylesheet" href="{{ media }}/css/dark.css?v={{ stylesheetVersion('dark') }}" media="{{ mode == 'dark' ? 'all' : mode == 'light' ? 'not all' : '(prefers-color-scheme: dark)' }}">
+	<link rel="stylesheet" href="{{ media }}/css/dark.css?v={{ stylesheetVersion('dark') }}" media="{{ dark_media }}">
+	{% endif %}
+	<link rel="stylesheet" href="{{ media }}/css/login.css?v={{ stylesheetVersion('login') }}">
+	<link id="argon-dark-stylesheet" rel="stylesheet" href="{{ media }}/css/login-dark.css?v={{ stylesheetVersion('login-dark') }}" media="{{ dark_media }}">
 	<style title="text/css">
 		{% if (access('/etc/config/argon')): %}
 		:root {

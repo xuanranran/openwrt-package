@@ -556,17 +556,6 @@ function renderMenu() {
 			mainmenu.querySelectorAll('ul.nav').forEach(el => el.remove());
 		}
 
-		// Close mobile sidebar if open
-		const showSideButton = document.querySelector('a.showSide');
-		if (showSideButton && showSideButton.classList.contains('active')) {
-			const darkMask = document.querySelector('.darkMask');
-			const scrollbarArea = document.querySelector('.main-right');
-			showSideButton.classList.remove('active');
-			if (mainmenu) mainmenu.classList.remove('active');
-			if (scrollbarArea) scrollbarArea.classList.remove('active');
-			if (darkMask) darkMask.classList.remove('active');
-		}
-
 		if (typeof ma.render === 'function') {
 			ma.render(treeData);
 		}
@@ -663,6 +652,8 @@ function navigate(pathname, push, entryId = null) {
 			commitStage(stage, contentHost, rsegs);
 			committed = true;
 			document.title = title;
+			// Release drawer inertness before focusing the incoming view.
+			document.dispatchEvent(new Event('argon-view-committed'));
 			document.getElementById('maincontent')?.focus({ preventScroll: true });
 			renderMenu();
 			restoreScroll(restoreTo, gen);

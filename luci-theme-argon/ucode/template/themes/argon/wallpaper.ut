@@ -1,0 +1,212 @@
+{# Login and authenticated shell use the same cached URLs and UHD fallbacks. #}
+{%
+	import * as fs from 'fs';
+	import { rand } from 'math';
+
+	const imageTypes = " jpg jpeg png gif webp ";
+	const videoTypes = " mp4 webm ";
+	const allTypes = imageTypes + videoTypes;
+
+	function fetchMedia(path, themeDir) {
+		let backgroundTable = [];
+		for (f in (fs.lsdir(path))) {
+			let parts = split(f, '.');
+			let ext = lc(parts?.[length(parts) - 1]);
+			if (ext && index(allTypes, " " + ext + " ") != -1) {
+				let bg = {};
+				bg.type = ext;
+				bg.url = themeDir + http.urlencode(f);
+				push(backgroundTable, bg);
+			}
+		}
+		return backgroundTable;
+	}
+
+	function selectLocalBackground(themeDir) {
+		let bgUrl = media + "/img/bg.webp";
+		let backgroundType = "Image";
+		let mimeType = "";
+
+		let background = fetchMedia("/www" + themeDir, themeDir);
+		if ( length(background) > 0 ) {
+			let currentBg = background[(rand() % length(background))];
+			bgUrl = currentBg.url;
+			if (index(videoTypes, " " + currentBg.type + " ") != -1) {
+				backgroundType = "Video";
+				mimeType = "video/" + currentBg.type;
+			}
+		}
+
+		return {bgUrl, backgroundType, mimeType};
+	}
+
+	function selectOnlineBackground() {
+		if (!fs.access("/etc/config/argon"))
+			return null;
+		const source = cfg.get_first('argon', 'global', 'online_wallpaper') ??
+			(cfg.get_first('argon', 'global', 'bing_background') == '1' ? 'bing' : null);
+		if (!source || source == 'none')
+			return null;
+
+		const result = ubus.call("luci.argon_wallpaper", "get_url");
+		const url = result?.url;
+		if (type(url) != 'string' || !match(url, /^https:\/\/[^[:space:]"'<>]+$/))
+			return null;
+
+		const bing = source == 'bing' && match(url, /^https:\/\/(www\.bing\.com|cn\.bing\.com)(\/th\?id=.+)$/);
+		const mirror = bing ? (bing[1] == 'www.bing.com' ? 'cn.bing.com' : 'www.bing.com') : null;
+		const fallback = result?.fallback;
+		return {
+			url,
+			mirrorUrl: mirror ? 'https://' + mirror + bing[2] : null,
+			fallback: type(fallback) == 'string' && match(fallback, /^https:\/\/w\.wallhaven\.cc\/full\/[^[:space:]"'<>]+$/) ? fallback : null
+		};
+	}
+
+	const themeDir = media + "/background/";
+	const localBackground = selectLocalBackground(themeDir);
+	const onlineBackground = selectOnlineBackground();
+
+	const video_id = admin_wallpaper ? 'argon-wallpaper-video' : 'video';
+%}
+	<div id="argon-local-wallpaper">
+	{% if ( localBackground.backgroundType == "Video" ): %}
+	<!-- Video Player Start -->
+	<div class="video">
+		<video loop muted playsinline id="{{ video_id }}" poster="{{ media }}/img/bg.webp">
+			<source src="{{ entityencode(localBackground.bgUrl, true) }}" type="{{ localBackground.mimeType }}">
+		</video>
+	</div>
+	<div class="background-controls" id="argon-wallpaper-controls">
+		<button type="button" class="playback-control" aria-controls="{{ video_id }}" aria-label="{{ entityencode(_('Play background video'), true) }}" data-play-label="{{ entityencode(_('Play background video'), true) }}" data-pause-label="{{ entityencode(_('Pause background video'), true) }}"></button>
+		<button type="button" class="volume-control mute" aria-controls="{{ video_id }}" aria-label="{{ entityencode(_('Mute background video'), true) }}" aria-pressed="true"></button>
+	</div>
+	<script>
+		(function() {
+			var backgroundVideo = document.getElementById("{{ video_id }}");
+			var controls = document.getElementById("argon-wallpaper-controls");
+			var playbackControl = controls.querySelector('.playback-control');
+			var motionPreference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+			var playbackChoice = null;
+			if (document.getElementById("argon-admin-wallpaper")) {
+				document.addEventListener("DOMContentLoaded", function() {
+					const actions = document.querySelector(".main-right > header .header-actions");
+					if (actions)
+						actions.prepend(controls);
+				}, { once: true });
+			}
+			function syncBackgroundPlayback() {
+				playbackControl.classList.toggle('playing', !backgroundVideo.paused);
+				playbackControl.setAttribute('aria-label', backgroundVideo.paused
+					? playbackControl.dataset.playLabel : playbackControl.dataset.pauseLabel);
+			}
+			function updateBackgroundMotion() {
+				if (backgroundVideo.isConnected === false)
+					return;
+				var shouldPlay = playbackChoice === true || (playbackChoice !== false &&
+					!(motionPreference && motionPreference.matches));
+				if (!shouldPlay || document.hidden)
+					backgroundVideo.pause();
+				else {
+					var playResult = backgroundVideo.play();
+					if (playResult && playResult.catch)
+						playResult.catch(syncBackgroundPlayback);
+				}
+				syncBackgroundPlayback();
+			}
+			backgroundVideo.addEventListener('play', syncBackgroundPlayback);
+			backgroundVideo.addEventListener('pause', syncBackgroundPlayback);
+			playbackControl.addEventListener('click', function() {
+				playbackChoice = backgroundVideo.paused;
+				updateBackgroundMotion();
+			});
+			document.addEventListener('visibilitychange', updateBackgroundMotion);
+			updateBackgroundMotion();
+			if (motionPreference) {
+				var onMotionChange = function() {
+					if (motionPreference.matches && playbackChoice === true)
+						playbackChoice = null;
+					updateBackgroundMotion();
+				};
+				if (motionPreference.addEventListener)
+					motionPreference.addEventListener('change', onMotionChange);
+				else if (motionPreference.addListener)
+					motionPreference.addListener(onMotionChange);
+			}
+			controls.querySelector(".volume-control").addEventListener("click", function(){
+				if(this.classList.contains("mute")){
+					this.classList.remove("mute");
+					backgroundVideo.muted = false;
+					this.setAttribute('aria-pressed', 'false');
+				}else{
+					this.classList.add("mute");
+					backgroundVideo.muted = true;
+					this.setAttribute('aria-pressed', 'true');
+				}
+			});
+		})();
+	</script>
+	<!-- Video Player End -->
+	{% else %}
+	<!-- Image Background Start -->
+	<div class="main-bg" id="{{ admin_wallpaper ? 'argon-admin-image' : 'main-bg' }}"><img src="{{ entityencode(localBackground.bgUrl, true) }}"
+		data-fallback="{{ media }}/img/bg.webp" onerror="this.onerror=null;this.src=this.dataset.fallback;" alt=""></div>
+	<!-- Image Background End -->
+	{% endif %}
+	</div>
+	{% if (onlineBackground): %}
+	<div id="argon-online-wallpaper" class="main-bg" hidden aria-hidden="true"
+		data-url="{{ entityencode(onlineBackground.url, true) }}"
+		{% if (onlineBackground.fallback): %}data-fallback="{{ entityencode(onlineBackground.fallback, true) }}"{% endif %}
+		{% if (onlineBackground.mirrorUrl): %}data-mirror="{{ entityencode(onlineBackground.mirrorUrl, true) }}"{% endif %}></div>
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const online = document.getElementById('argon-online-wallpaper');
+			const local = document.getElementById('argon-local-wallpaper');
+			const { url, mirror, fallback } = online.dataset;
+			const candidates = [url];
+			if (mirror) {
+				candidates.push(mirror);
+				if (url.endsWith('_UHD.jpg'))
+					candidates.push(...candidates.map(src => src.replace(/_UHD\.jpg$/, '_1920x1080.jpg')));
+			}
+			if (fallback)
+				candidates.push(fallback);
+
+			function loadNext() {
+				if (!candidates.length)
+					return;
+				const src = candidates.shift();
+				const image = new Image();
+				image.referrerPolicy = 'no-referrer';
+				image.alt = '';
+				image.decoding = 'async';
+				const timer = setTimeout(retry, 15000);
+				function retry() {
+					clearTimeout(timer);
+					image.onload = image.onerror = null;
+					image.removeAttribute('src');
+					loadNext();
+				}
+				image.onerror = retry;
+				image.onload = function() {
+					clearTimeout(timer);
+					if (mirror && src.endsWith('_UHD.jpg') && (image.naturalWidth < 3840 || image.naturalHeight < 2160))
+						return retry();
+					const controls = document.getElementById('argon-wallpaper-controls');
+					if (local.contains(document.activeElement) || controls?.contains(document.activeElement))
+						return;
+					const video = local.querySelector('video');
+					if (video)
+						video.pause();
+					online.appendChild(image);
+					online.hidden = false;
+					controls?.remove();
+					local.remove();
+				};
+				image.src = src;
+			}
+			loadNext();
+		}, { once: true });
+	</script>
+	{% endif %}

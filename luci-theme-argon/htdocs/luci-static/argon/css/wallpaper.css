@@ -1,0 +1,145 @@
+/* Loaded only for an authenticated shell with the wallpaper enabled. */
+:root {
+  --wallpaper-veil: 244, 245, 247;
+  --wallpaper-panel: 255, 255, 255;
+  --wallpaper-floor: .8;
+  --wallpaper-blur: var(--blur-radius);
+  --wallpaper-opacity: var(--blur-opacity);
+  --wallpaper-control: #32325d;
+}
+
+body[data-argon-wallpaper] {
+  --wallpaper-alpha: clamp(var(--wallpaper-floor), var(--wallpaper-opacity), .96);
+  --wallpaper-filter: none;
+}
+
+body[data-argon-wallpaper="glass"],
+body[data-argon-wallpaper="desktop-glass"] {
+  --wallpaper-filter: blur(var(--wallpaper-blur));
+}
+
+@media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+  body[data-argon-wallpaper="desktop-glass"] {
+    --wallpaper-filter: none;
+  }
+}
+
+/* Filter a single fixed layer, never the scroll pane or plugin popovers. */
+#argon-admin-wallpaper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#argon-admin-wallpaper :is(.video, .main-bg) {
+  position: absolute;
+  inset: 0;
+  filter: var(--wallpaper-filter);
+}
+
+#argon-admin-wallpaper :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#argon-admin-wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--wallpaper-veil), .36);
+}
+
+body[data-argon-wallpaper] > .main > .main-right {
+  background-color: transparent;
+}
+
+/* The normal header extension would show through the first translucent card. */
+body[data-argon-wallpaper] .main-right > header::after {
+  display: none;
+}
+
+body[data-argon-wallpaper] .main-right > #maincontent {
+  padding-block-start: .875rem;
+}
+
+body[data-argon-wallpaper] > .main > .main-left {
+  background-color: rgba(var(--wallpaper-panel), var(--wallpaper-alpha)) !important;
+}
+
+/* Protect text over photos without creating a containing block for dialogs. */
+body[data-argon-wallpaper] #maincontent > .container,
+body[data-argon-wallpaper] #maincontent > footer {
+  background-color: rgba(var(--wallpaper-veil), var(--wallpaper-alpha));
+  border-radius: calc(.75rem * var(--radius-scale, 1));
+}
+
+body[data-argon-wallpaper] #maincontent > footer {
+  color: var(--wallpaper-control);
+}
+
+/* The native overview already has individual cards. Keep their gutters clear. */
+body[data-argon-wallpaper]:is([data-page="admin-status"], [data-page="admin-status-overview"]) #maincontent > .container {
+  background-color: transparent;
+}
+
+body[data-argon-wallpaper]:is([data-page="admin-status"], [data-page="admin-status-overview"]) #maincontent
+  :is(h2, #view > .cbi-section, #view > div > .cbi-section) {
+  background-color: rgba(var(--wallpaper-panel), var(--wallpaper-alpha)) !important;
+}
+
+body[data-argon-wallpaper]:is([data-page="admin-status"], [data-page="admin-status-overview"]) #view .cbi-section > h3 {
+  background-color: transparent;
+}
+
+/* Keep local video controls in the header, clear of sticky save buttons. */
+#argon-admin-wallpaper .background-controls {
+  display: none;
+}
+
+.header-actions > #argon-wallpaper-controls {
+  display: flex;
+  gap: .25rem;
+}
+
+#argon-wallpaper-controls > button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  background: rgb(var(--wallpaper-panel));
+  color: var(--wallpaper-control);
+  border-radius: calc(.375rem * var(--radius-scale, 1));
+  cursor: pointer;
+}
+
+#argon-wallpaper-controls > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+#argon-wallpaper-controls > button::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--wallpaper-icon) center / contain no-repeat;
+  mask: var(--wallpaper-icon) center / contain no-repeat;
+}
+
+#argon-wallpaper-controls .playback-control { --wallpaper-icon: url(../icon/play.svg); }
+#argon-wallpaper-controls .playback-control.playing { --wallpaper-icon: url(../icon/pause.svg); }
+#argon-wallpaper-controls .volume-control { --wallpaper-icon: url(../img/volume_high.svg); }
+#argon-wallpaper-controls .volume-control.mute { --wallpaper-icon: url(../img/volume_off.svg); }
+
+@media (forced-colors: active) {
+  #argon-admin-wallpaper { display: none; }
+  #argon-wallpaper-controls > button::before {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+}

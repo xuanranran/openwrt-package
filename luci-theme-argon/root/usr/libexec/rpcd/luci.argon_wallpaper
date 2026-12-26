@@ -18,13 +18,38 @@ unsplash_*|wallhaven_*)
 *) WEB_PIC_SRC=none ;;
 esac
 
-# API_KEY is used by Unsplash and Wallhaven when configured.
-# EXACT_RESO is used for exact resolution by default, if not use 'atleast' instead of 'resolutions'
-API_KEY="$(uci -q get argon.@global[0].use_api_key)"
+# Only use credentials explicitly assigned to the selected provider.
+API_KEY=
+case "$WEB_PIC_SRC" in
+	unsplash|unsplash_*) API_KEY="$(uci -q get 'argon.@global[0].unsplash_api_key')" ;;
+	wallhaven|wallhaven_*) API_KEY="$(uci -q get 'argon.@global[0].wallhaven_api_key')" ;;
+esac
 EXACT_RESO="$(uci -q get argon.@global[0].use_exact_resolution || echo '1')"
 
 CACHE="/var/run/argon_${WEB_PIC_SRC}.url"
 WRLOCK="/var/lock/argon_${WEB_PIC_SRC}.lock"
+case "$WEB_PIC_SRC" in
+	bing|wallhaven|wallhaven_*)
+		# Do not reuse the previous 12-hour cache of 1080p-only URLs.
+		CACHE="/var/run/argon_${WEB_PIC_SRC}_uhd.url"
+		;;
+esac
+
+wallhaven_url() {
+	local resolution="$1" filter=resolutions query= path
+	case "$WEB_PIC_SRC" in
+		wallhaven_*)
+			query="q=id%3A${WEB_PIC_SRC#wallhaven_}&"
+			[ "$EXACT_RESO" = 1 ] || filter=atleast
+			;;
+	esac
+	path="$(curl -fsS --connect-timeout 3 --max-time 6 \
+		"https://wallhaven.cc/api/v1/search?${query}${filter}=${resolution}&sorting=random${API_KEY:+&apikey=$API_KEY}" |
+		jsonfilter -qe '@.data[0].path')"
+	case "$path" in
+		https://w.wallhaven.cc/full/*) printf '%s\n' "$path" ;;
+	esac
+}
 
 fetch_pic_url() {
 	case "$WEB_PIC_SRC" in
@@ -34,7 +59,13 @@ fetch_pic_url() {
 			metadata="$(curl -fsS --connect-timeout 3 --max-time 3 \
 				"https://${host}/HPImageArchive.aspx?format=js&n=1")" || continue
 			picpath="$(printf '%s' "$metadata" | jsonfilter -qe '@.images[0].url')"
+			# Keep the image ID, not Bing's 1080p fallback (rf) or resize parameters.
+			picpath="${picpath%%&*}"
 			case "$picpath" in
+				/th\?id=?*_1920x1080.jpg|/th\?id=?*_UHD.jpg)
+					printf 'https://www.bing.com%s_UHD.jpg\n' "${picpath%_*}"
+					return 0
+					;;
 				/th\?id=?*)
 					printf 'https://%s%s\n' "$host" "$picpath"
 					return 0
@@ -56,19 +87,8 @@ fetch_pic_url() {
 				jsonfilter -qe '@["urls"]["regular"]'
 		fi
 		;;
-	wallhaven)
-		curl -fsS --connect-timeout 3 --max-time 3 \
-			"https://wallhaven.cc/api/v1/search?resolutions=1920x1080&sorting=random${API_KEY:+&apikey=$API_KEY}" |
-			jsonfilter -qe "@.data[0].path"
-		;;
-	wallhaven_*)
-		local tag_id="${WEB_PIC_SRC#wallhaven_}"
-		local use_reso="resolutions"
-		[ "$EXACT_RESO" -eq "1" ] || use_reso="atleast"
-		[ -z "$API_KEY" ] || API_KEY="apikey=$API_KEY&"
-		curl -fsS --connect-timeout 3 --max-time 3 \
-			"https://wallhaven.cc/api/v1/search?${API_KEY}q=id%3A${tag_id}&${use_reso}=1920x1080&sorting=random" |
-			jsonfilter -qe '@.data[0].path'
+	wallhaven|wallhaven_*)
+		wallhaven_url 3840x2160
 		;;
 	esac
 }
@@ -87,19 +107,31 @@ refresh_cache() (
 	# A parallel login may have already refreshed the cache.
 	cache_current && exit 0
 
-	local picurl tmp
+	local picurl fallback tmp
 	picurl="$(fetch_pic_url)"
-	if [ -n "$picurl" ]; then
-		# Warm up Wallhaven's image endpoint before making the URL visible.
-		case "$WEB_PIC_SRC" in
-			wallhaven*) curl -fsS --connect-timeout 3 --max-time 3 "$picurl" >/dev/null ;;
-		esac
-	fi
+	fallback=
+	case "$WEB_PIC_SRC" in
+		wallhaven|wallhaven_*)
+			# Wallhaven IDs are resolution-specific. Cache a backup URL, not a second image.
+			fallback="$(wallhaven_url 1920x1080)"
+			if [ -z "$picurl" ]; then
+				picurl="$fallback"
+				fallback=
+			fi
+			[ "$picurl" != "$fallback" ] || fallback=
+			if [ -n "$picurl" ]; then
+				curl -fsS --range 0-1023 --max-filesize 65536 --connect-timeout 3 --max-time 3 "$picurl" >/dev/null || :
+			fi
+			;;
+	esac
 
 	tmp="$(mktemp "$CACHE.XXXXXX")" || exit 1
 	trap 'rm -f "$tmp"' EXIT
 	if [ -n "$picurl" ]; then
 		printf '%s\n' "$picurl" >"$tmp" || exit 1
+		if [ -n "$fallback" ]; then
+			printf '%s\n' "$fallback" >>"$tmp" || exit 1
+		fi
 	fi
 	mv -f "$tmp" "$CACHE"
 )
@@ -128,9 +160,13 @@ case "$1" in
 			;;
 		esac
 		url=
+		fallback=
 		if [ "$WEB_PIC_SRC" != none ]; then
 			if cache_current; then
-				url="$(cat "$CACHE" 2>/dev/null)"
+				{
+					IFS= read -r url || :
+					IFS= read -r fallback || :
+				} <"$CACHE"
 			else
 				# Close rpcd's pipes so it can return before the download.
 				(trap '' HUP; refresh_cache) </dev/null >/dev/null 2>&1 &
@@ -139,6 +175,7 @@ case "$1" in
 
 		json_init
 		json_add_string "url" "$url"
+		[ -z "$fallback" ] || json_add_string "fallback" "$fallback"
 		json_dump
 		json_cleanup
 		exit 0

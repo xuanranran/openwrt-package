@@ -301,3 +301,21 @@ msgstr "圆角比例"
 
 msgid "Square corners"
 msgstr "直角"
+
+msgid "Admin page wallpaper"
+msgstr "后台壁纸"
+
+msgid "Use the login wallpaper source and local backgrounds. Reload after applying changes."
+msgstr "沿用登录页的壁纸来源和本地背景。保存并应用后刷新页面生效。"
+
+msgid "Admin page glass effect"
+msgstr "后台毛玻璃"
+
+msgid "Use the login panel blur and opacity with a minimum contrast for readability. Turn off to keep the wallpaper sharp."
+msgstr "沿用登录面板的模糊半径和不透明度，并保留必要的文字对比度。关闭后仍显示清晰壁纸。"
+
+msgid "Glass effect on mobile"
+msgstr "手机端毛玻璃"
+
+msgid "Also blur the wallpaper on small screens. Leave off to reduce graphics load."
+msgstr "在小屏幕上也启用背景模糊。关闭可降低图形负载。"

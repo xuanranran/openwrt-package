@@ -137,6 +137,25 @@ return view.extend({
 			return typeof(value) === 'string' && /^unsplash(?:_|$)/.test(value) ? this.default : value;
 		};
 
+		o = s.option(form.Flag, 'main_background', _('Admin page wallpaper'),
+			_('Use the login wallpaper source and local backgrounds. Reload after applying changes.'));
+		o.default = '0';
+		o.rmempty = false;
+
+		o = s.option(form.Flag, 'main_glass', _('Admin page glass effect'),
+			_('Use the login panel blur and opacity with a minimum contrast for readability. Turn off to keep the wallpaper sharp.'));
+		o.default = '1';
+		o.rmempty = false;
+		o.depends('main_background', '1');
+		o.retain = true;
+
+		o = s.option(form.Flag, 'main_glass_mobile', _('Glass effect on mobile'),
+			_('Also blur the wallpaper on small screens. Leave off to reduce graphics load.'));
+		o.default = '0';
+		o.rmempty = false;
+		o.depends({ main_background: '1', main_glass: '1' });
+		o.retain = true;
+
 		o = s.option(form.ListValue, 'mode', _('Theme mode'));
 		o.value('normal', _('Follow system'));
 		o.value('light', _('Light mode'));

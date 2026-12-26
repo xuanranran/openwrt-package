@@ -282,3 +282,21 @@ msgstr ""
 
 msgid "Square corners"
 msgstr ""
+
+msgid "Admin page wallpaper"
+msgstr ""
+
+msgid "Use the login wallpaper source and local backgrounds. Reload after applying changes."
+msgstr ""
+
+msgid "Admin page glass effect"
+msgstr ""
+
+msgid "Use the login panel blur and opacity with a minimum contrast for readability. Turn off to keep the wallpaper sharp."
+msgstr ""
+
+msgid "Glass effect on mobile"
+msgstr ""
+
+msgid "Also blur the wallpaper on small screens. Leave off to reduce graphics load."
+msgstr ""
