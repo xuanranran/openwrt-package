@@ -697,6 +697,10 @@ msgstr "هر ناحیه"
 msgid "Anything on the internet can reach that network. Remove the forwarding unless you mean it."
 msgstr "هرچیزی در اینترنت می‌تواند به آن شبکه برسد. مگر آنکه خواسته باشید، این هدایت را بردارید."
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+msgid "Ascending, reverse order"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Automatic"
 msgstr "خودکار"
@@ -749,6 +753,10 @@ msgid "Busy; load %s on %d core; see the busiest processes"
 msgid_plural "Busy; load %s on %d cores; see the busiest processes"
 msgstr[0] "مشغول؛ بار %s روی %d هسته؛ پرمشغله‌ترین پردازه‌ها را ببینید"
 msgstr[1] "مشغول؛ بار %s روی %d هسته؛ پرمشغله‌ترین پردازه‌ها را ببینید"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+msgid "By network"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
@@ -965,6 +973,10 @@ msgstr "DNS %s"
 #: luci-app-vantage/root/usr/share/luci/menu.d/zz-luci-app-vantage.json
 msgid "Dashboard"
 msgstr "داشبورد"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+msgid "Descending, reverse order"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
@@ -2505,6 +2517,19 @@ msgstr "پنل خورشیدی"
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Some devices may be missing"
 msgstr "شاید برخی دستگاه‌ها در فهرست نباشند"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+msgctxt "vantage"
+msgid "Sort"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+msgid "Sort by"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
+msgid "Sort clients"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgctxt "vantage"
