@@ -185,7 +185,7 @@ const IFTYPE_AP_VLAN = 4;
 const MAX_VLAN_IFS = 32;         // VLAN interfaces named in a wireless reply
 const MAX_STATIONS = 128;        // stations asked for in one stations call
 const MAX_COUNTER = 9007199254740991; // 2^53 - 1: the most a browser holds exactly
-const PROXY_SERVICES = [ 'openclash', 'passwall', 'passwall2', 'mihomo', 'nikki', 'homeproxy', 'sing-box' ];
+const PROXY_SERVICES = [ 'openclash', 'passwall', 'passwall2', 'mihomo', 'nikki', 'homeproxy', 'shellcrash', 'sing-box' ];
 
 // Patterns, compiled once: ucode compiles a regular expression literal each
 // time the code reaches it, and a counted repeat ({1,64}) costs musl
