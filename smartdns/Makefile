@@ -6,19 +6,19 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
-PKG_VERSION:=48.5.20261231
+PKG_VERSION:=48.5.20270101
 PKG_RELEASE:=1
 
-PKG_SOURCE_VERSION:=2af7a44c5b09cf2a5820653e37e2980c180001ad
+PKG_SOURCE_VERSION:=dba9b1e9a68cc09c9211de884e20c35ca77f973e
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_SOURCE_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/pymumu/smartdns/tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/smartdns/smartdns/tar.gz
 PKG_SOURCE_URL_FILE:=$(PKG_SOURCE_VERSION)
-PKG_HASH:=502f830a455dfe8a01b931bde70b07beddb17161595c414960add42eacae2df0
+PKG_HASH:=3e167b189df87a261f043055cf7f84dc0521c71ccf22c2d5fa619c6a4a2e2849
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_SOURCE_VERSION)
 
 SMARTDNS_WEBUI_SOURCE_VERSION:=67605469753e20aec4aab355e69e8b8d9398c9b9
 SMARTDNS_WEBUI_SOURCE:=$(PKG_NAME)-webui-$(SMARTDNS_WEBUI_SOURCE_VERSION).tar.gz
-SMARTDNS_WEBUI_SOURCE_URL:=https://codeload.github.com/pymumu/smartdns-webui/tar.gz
+SMARTDNS_WEBUI_SOURCE_URL:=https://codeload.github.com/smartdns/smartdns-webui/tar.gz
 SMARTDNS_WEBUI_SOURCE_URL_FILE:=$(SMARTDNS_WEBUI_SOURCE_VERSION)
 SMARTDNS_WEBUI_HASH:=53b822ed28182bcbd95fd287087d7309d7866439574648cffd2c844152ed2ca7
 
@@ -56,7 +56,7 @@ define Package/smartdns/default
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=IP Addresses and Names
-  URL:=https://www.github.com/pymumu/smartdns/
+  URL:=https://www.github.com/smartdns/smartdns/
 endef
 
 define Package/smartdns
@@ -97,7 +97,7 @@ endef
 define Package/smartdns-ui
   $(Package/smartdns/default)
   TITLE:=smartdns dashboard
-  DEPENDS:=+smartdns $(RUST_PKG_DEPENDS)
+  DEPENDS:=+smartdns $(if $(RUST_PKG_DEPENDS),$(RUST_PKG_DEPENDS),$(RUST_PKG_DEPENDS))
 endef
 
 define Package/smartdns-ui/description
